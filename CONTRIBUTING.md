@@ -50,7 +50,14 @@ DepSentinel is a security tool, so its own supply chain is held to a strict stan
 
 1. Bump `version` in `package.json` (`npm version <x.y.z> --no-git-tag-version`), update `TOOL_VERSION` in
    `src/core/exporters.ts`, and add a `CHANGELOG.md` entry.
-2. Merge the pull request. CI on `main` builds `dep-sentinel-<version>.vsix` and its `.sha256` as the `dep-sentinel-vsix` artifact.
-3. Verify the checksum, then upload the VSIX on the [Marketplace management page](https://marketplace.visualstudio.com/manage)
-   (publisher **afzaalshoukat** → DepSentinel → *Update*).
-4. Tag the release (`git tag v<version> && git push origin v<version>`) and attach the VSIX and checksum to a GitHub Release.
+2. Merge the pull request.
+3. Tag the release: `git tag v<version> && git push origin v<version>`. The **Release** workflow
+   (`.github/workflows/release.yml`) runs the tests and self-scan, builds one VSIX, publishes it to the
+   **Visual Studio Marketplace** and **Open VSX**, and attaches the VSIX and its `.sha256` to the GitHub release.
+   It needs the `VSCE_PAT` and `OVSX_PAT` secrets in the `marketplaces` environment (setup notes are in the workflow file).
+4. Check both listings show the new version:
+   [Marketplace](https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel) ·
+   [Open VSX](https://open-vsx.org/extension/afzaalshoukat/dep-sentinel).
+
+Manual fallback: download the `dep-sentinel-vsix` CI artifact, verify the checksum, upload it on the
+[Marketplace management page](https://marketplace.visualstudio.com/manage) and run `npx ovsx@1.4.0 publish <file>.vsix -p <token>`.

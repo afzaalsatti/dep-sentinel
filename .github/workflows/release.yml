@@ -1,0 +1,64 @@
+name: Release
+
+# Publishes one VSIX to BOTH the Visual Studio Marketplace and Open VSX, so the two listings never drift apart.
+# Open VSX serves Cursor, Windsurf, VSCodium, Gitpod and Eclipse Theia users.
+#
+# One-time setup (repository Settings → Secrets and variables → Actions):
+#   VSCE_PAT  Azure DevOps personal access token, scope "Marketplace → Manage", organisation "All accessible".
+#   OVSX_PAT  Access token from https://open-vsx.org/user-settings/tokens (namespace "afzaalshoukat").
+# Both secrets live in the "marketplaces" environment, so you can require a manual approval before anything ships.
+#
+# Release: bump "version" in package.json, add a CHANGELOG entry, merge, then push a tag:
+#   git tag v1.2.0 && git push origin v1.2.0
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to VS Marketplace + Open VSX
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: marketplaces
+    permissions:
+      contents: write # attach the VSIX and its checksum to the GitHub release
+    steps:
+      # Actions are pinned to full commit SHAs (tags can be moved by a compromised upstream).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Tag matches package.json version
+        if: github.event_name == 'push'
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          if [ "$v" != "$GITHUB_REF_NAME" ]; then echo "Tag $GITHUB_REF_NAME does not match package.json $v"; exit 1; fi
+      - run: npm test
+      - run: npm run scan:self
+      - run: npm run package
+      - name: Publish to Visual Studio Marketplace
+        run: npx vsce publish --no-dependencies --packagePath *.vsix
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      - name: Publish to Open VSX
+        # Exact version; .npmrc keeps dependency install scripts disabled.
+        run: npx --yes ovsx@1.4.0 publish *.vsix
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+      - name: Attach VSIX to the GitHub release
+        if: github.event_name == 'push'
+        run: gh release create "$GITHUB_REF_NAME" *.vsix *.vsix.sha256 --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md" || gh release upload "$GITHUB_REF_NAME" *.vsix *.vsix.sha256 --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
