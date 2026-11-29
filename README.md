@@ -28,7 +28,7 @@ Each finding comes with the fix: the safe upgrade, or a pin for the vulnerable s
 
 ## See it in action
 
-Real output for a small project with three dependencies (the same engine runs in the editor and in CI):
+Real CLI output for a small test project with three dependencies, shortened (the editor uses the same engine):
 
 ```text
 package-lock.json (npm, 4 packages)
@@ -57,7 +57,7 @@ in the Problems panel.
    - **VS Code:** open the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`), search for **DepSentinel**, and click **Install**.
      Or install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel),
      or from a terminal: `code --install-extension afzaalshoukat.dep-sentinel`.
-   - **Cursor, Windsurf, VSCodium, Gitpod and other Open VSX editors:** search for **DepSentinel** in the Extensions view,
+   - **Cursor, VSCodium and other editors that install from Open VSX:** search for **DepSentinel** in the Extensions view,
      or install it from [Open VSX](https://open-vsx.org/extension/afzaalshoukat/dep-sentinel).
 
    Requires VS Code 1.90 or later. No account, API key or configuration needed.
@@ -235,8 +235,9 @@ No. Only package names and versions (and public CVE ids for EPSS scores) are sen
 **Does it work offline or air-gapped?**
 Results are cached, and you can point it at internal mirrors (`npmRegistry`, `mavenRepositories`). Advisory lookups need access to OSV.dev. Turn off `depSentinel.exploitData.enabled` to skip the KEV/EPSS lookups.
 
-**Does it work in Cursor, Windsurf or VSCodium?**
-Yes. It's published on [Open VSX](https://open-vsx.org/extension/afzaalshoukat/dep-sentinel), which these editors use.
+**Can I use it in Cursor or VSCodium?**
+It's published on [Open VSX](https://open-vsx.org/extension/afzaalshoukat/dep-sentinel), which these editors install extensions from.
+Your editor needs to be based on VS Code 1.90 or later.
 
 **I got a false positive.**
 Supply-chain signals are heuristics. After reviewing a package, right-click it → *Trust Package*, or ignore a single
