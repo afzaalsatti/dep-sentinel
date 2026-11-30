@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library – DepSentinel</title>
-<meta name="description" content="In July 2026, 17 npm and PyPI packages posed as Paysafe, Skrill and Neteller SDKs and sent API keys and CI secrets to an attacker server. How to spot this kind of impersonation.">
+<title>Fake Paysafe &amp; Skrill SDK Malware on npm and PyPI</title>
+<meta name="description" content="17 npm and PyPI packages posed as Paysafe, Skrill and Neteller SDKs to steal API keys and CI secrets in July 2026. How to check if you installed one.">
 <link rel="canonical" href="https://afzaalsatti.github.io/dep-sentinel/blog/2026-07-fake-payment-sdk-packages.html">
 <meta property="og:site_name" content="DepSentinel">
-<meta property="og:title" content="Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library – DepSentinel">
-<meta property="og:description" content="In July 2026, 17 npm and PyPI packages posed as Paysafe, Skrill and Neteller SDKs and sent API keys and CI secrets to an attacker server. How to spot this kind of impersonation.">
+<meta property="og:title" content="Fake Paysafe &amp; Skrill SDK Malware on npm and PyPI">
+<meta property="og:description" content="17 npm and PyPI packages posed as Paysafe, Skrill and Neteller SDKs to steal API keys and CI secrets in July 2026. How to check if you installed one.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://afzaalsatti.github.io/dep-sentinel/blog/2026-07-fake-payment-sdk-packages.html">
 <meta property="og:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
@@ -26,8 +26,9 @@
  {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library",
-  "description": "In July 2026, 17 npm and PyPI packages posed as Paysafe, Skrill and Neteller SDKs and sent API keys and CI secrets to an attacker server. How to spot this kind of impersonation.",
+  "headline": "Fake Paysafe & Skrill SDK Malware on npm and PyPI",
+  "name": "Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library",
+  "description": "17 npm and PyPI packages posed as Paysafe, Skrill and Neteller SDKs to steal API keys and CI secrets in July 2026. How to check if you installed one.",
   "datePublished": "2026-11-30",
   "dateModified": "2026-11-30",
   "mainEntityOfPage": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-07-fake-payment-sdk-packages.html",
@@ -47,7 +48,7 @@
     "url": "https://afzaalsatti.github.io/dep-sentinel/assets/icon-512.png"
    }
   },
-  "keywords": "npm, PyPI, impersonation, software supply chain security"
+  "keywords": "npm, PyPI, impersonation, software supply chain attack, malicious package"
  },
  {
   "@context": "https://schema.org",
@@ -118,9 +119,15 @@
 <p><strong>Where DepSentinel fits.</strong> Brand-new packages are exactly what DepSentinel’s <code>new-package</code> (first published less than 30 days ago) and <code>fresh-release</code> signals are for. Together they put a package like these over the SUSPICIOUS threshold. Once the packages appear in OSV’s malicious-packages feed, DepSentinel marks them MALICIOUS. Its typosquat check only covers names one edit away from popular packages, so it would not have caught these names on its own.</p>
 </div>
 
+  <h2>Am I affected?</h2>
+  <p>None of these names belong to the payment companies. If any of them shows up, remove it:</p><pre><code>npm ls --all 2&gt;/dev/null | grep -iE &quot;paysafe|skrill|neteller&quot;
+python -m pip freeze | grep -iE &quot;paysafe|skrill|neteller&quot;</code></pre>
+  <p>For other package managers, and what to do if you find a match, see <a href="how-to-check-for-malicious-packages.html">how to check your project for malicious or compromised packages</a>.</p>
   <h2>Sources</h2>
   <ul class="sources"><li><a href="https://socket.dev/blog/npm-pypi-campaign-typosquats-popular-secure-payment-apps" rel="noopener">Socket: npm and PyPI campaign typosquats popular secure payment apps</a></li><li><a href="https://gbhackers.com/npm-and-pypi-malware/" rel="noopener">GBHackers: npm and PyPI malware campaign exfiltrates CI/CD secrets through fake payment SDKs</a></li></ul>
   <p class="note">Details come from the public reports above and may change as investigations continue. Package names and versions are listed so you can check your own projects; verify them against the original sources before acting.</p>
+  <h2>Related</h2>
+  <ul class="sources"><li><a href="2026-05-shai-hulud-tanstack-worm.html">Shai-Hulud: from the first npm worm to the TanStack compromise</a></li><li><a href="2026-06-red-hat-npm-packages-miasma.html">Red Hat’s npm packages backdoored: how the “Miasma” worm got in</a></li><li><a href="2026-08-chaindrop-npm-worm-keyv.html">ChainDrop: the npm worm that started in keyv and reached hundreds of packages</a></li></ul>
   <div class="end">
     <p><strong>Catch the next one in your editor.</strong> DepSentinel is a free VS Code extension that checks every dependency, including sub-dependencies, for known vulnerabilities and signs of a supply-chain attack. No account, no API key.</p>
     <p><a class="btn" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install for VS Code</a> &nbsp; <a href="https://open-vsx.org/extension/afzaalshoukat/dep-sentinel">Open VSX (Cursor, VSCodium)</a></p>

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hijacked npm packages that read their next address from Ethereum – DepSentinel</title>
-<meta name="description" content="In August 2026 Sonatype found six npm packages, three of them hijacked, that decode command-and-control addresses from an Ethereum transaction. A DPRK-linked technique explained.">
+<title>npm Malware Using Ethereum for C2: 6 Hijacked Packages</title>
+<meta name="description" content="Six npm packages, three of them hijacked, read their command-and-control servers from an Ethereum transaction in August 2026. Package list and how to check.">
 <link rel="canonical" href="https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-ethereum-dead-drop-npm-loader.html">
 <meta property="og:site_name" content="DepSentinel">
-<meta property="og:title" content="Hijacked npm packages that read their next address from Ethereum – DepSentinel">
-<meta property="og:description" content="In August 2026 Sonatype found six npm packages, three of them hijacked, that decode command-and-control addresses from an Ethereum transaction. A DPRK-linked technique explained.">
+<meta property="og:title" content="npm Malware Using Ethereum for C2: 6 Hijacked Packages">
+<meta property="og:description" content="Six npm packages, three of them hijacked, read their command-and-control servers from an Ethereum transaction in August 2026. Package list and how to check.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-ethereum-dead-drop-npm-loader.html">
 <meta property="og:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
@@ -26,8 +26,9 @@
  {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "Hijacked npm packages that read their next address from Ethereum",
-  "description": "In August 2026 Sonatype found six npm packages, three of them hijacked, that decode command-and-control addresses from an Ethereum transaction. A DPRK-linked technique explained.",
+  "headline": "npm Malware Using Ethereum for C2: 6 Hijacked Packages",
+  "name": "Hijacked npm packages that read their next address from Ethereum",
+  "description": "Six npm packages, three of them hijacked, read their command-and-control servers from an Ethereum transaction in August 2026. Package list and how to check.",
   "datePublished": "2026-11-30",
   "dateModified": "2026-11-30",
   "mainEntityOfPage": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-ethereum-dead-drop-npm-loader.html",
@@ -47,7 +48,7 @@
     "url": "https://afzaalsatti.github.io/dep-sentinel/assets/icon-512.png"
    }
   },
-  "keywords": "npm, hijacked packages, DPRK, software supply chain security"
+  "keywords": "npm, hijacked packages, DPRK, software supply chain attack, malicious package"
  },
  {
   "@context": "https://schema.org",
@@ -118,9 +119,14 @@
 <p><strong>Where DepSentinel fits.</strong> The three newly published packages are what DepSentinel’s <code>new-package</code> and <code>fresh-release</code> signals are for, and together they mark a package SUSPICIOUS. For the hijacked ones, a release by an account that wasn’t a maintainer of the previous version (<code>publisher-changed</code>) or that lost the previous version’s provenance (<code>provenance-dropped</code>) adds to the score. When advisories for these versions reach OSV, they are shown as MALICIOUS.</p>
 </div>
 
+  <h2>Am I affected?</h2>
+  <p>Check whether any of the six packages is in your dependency tree:</p><pre><code>npm ls @kolbo/mcp agentgui godot-kit envpack-conf postcss-initial-provider tailwindcss-motion-advanced --all</code></pre>
+  <p>For other package managers, and what to do if you find a match, see <a href="how-to-check-for-malicious-packages.html">how to check your project for malicious or compromised packages</a>.</p>
   <h2>Sources</h2>
   <ul class="sources"><li><a href="https://www.sonatype.com/blog/six-npm-packages-use-ethereum-transactions-to-retrieve-malicious-payloads" rel="noopener">Sonatype: six npm packages use Ethereum transactions to retrieve malicious payloads</a></li><li><a href="https://hackread.com/dprk-hackers-ethereum-malicious-npm-packages/" rel="noopener">Hackread: DPRK-linked hackers use Ethereum dead drops in malicious npm packages</a></li></ul>
   <p class="note">Details come from the public reports above and may change as investigations continue. Package names and versions are listed so you can check your own projects; verify them against the original sources before acting.</p>
+  <h2>Related</h2>
+  <ul class="sources"><li><a href="2026-05-shai-hulud-tanstack-worm.html">Shai-Hulud: from the first npm worm to the TanStack compromise</a></li><li><a href="2026-06-red-hat-npm-packages-miasma.html">Red Hat’s npm packages backdoored: how the “Miasma” worm got in</a></li><li><a href="2026-07-fake-payment-sdk-packages.html">Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library</a></li></ul>
   <div class="end">
     <p><strong>Catch the next one in your editor.</strong> DepSentinel is a free VS Code extension that checks every dependency, including sub-dependencies, for known vulnerabilities and signs of a supply-chain attack. No account, no API key.</p>
     <p><a class="btn" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install for VS Code</a> &nbsp; <a href="https://open-vsx.org/extension/afzaalshoukat/dep-sentinel">Open VSX (Cursor, VSCodium)</a></p>

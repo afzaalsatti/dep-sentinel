@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Software supply-chain attacks and exploited vulnerabilities, explained – DepSentinel blog</title>
-<meta name="description" content="Plain-language breakdowns of recent npm, PyPI and NuGet supply-chain attacks and actively exploited CVEs: what happened, how it worked, and what to check in your own projects.">
+<title>npm &amp; PyPI Supply-Chain Attacks Explained | DepSentinel Blog</title>
+<meta name="description" content="Recent npm, PyPI and NuGet supply-chain attacks and exploited CVEs explained: what happened, how it worked, and how to check if your project is affected.">
 <link rel="canonical" href="https://afzaalsatti.github.io/dep-sentinel/blog/">
 <meta property="og:site_name" content="DepSentinel">
-<meta property="og:title" content="Software supply-chain attacks and exploited vulnerabilities, explained – DepSentinel blog">
-<meta property="og:description" content="Plain-language breakdowns of recent npm, PyPI and NuGet supply-chain attacks and actively exploited CVEs: what happened, how it worked, and what to check in your own projects.">
+<meta property="og:title" content="npm &amp; PyPI Supply-Chain Attacks Explained | DepSentinel Blog">
+<meta property="og:description" content="Recent npm, PyPI and NuGet supply-chain attacks and exploited CVEs explained: what happened, how it worked, and how to check if your project is affected.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://afzaalsatti.github.io/dep-sentinel/blog/">
 <meta property="og:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
@@ -39,43 +39,43 @@
  "blogPost": [
   {
    "@type": "BlogPosting",
-   "headline": "Nine PyPI “text-to-speech” packages that were really remote-code loaders",
+   "headline": "Malicious Qwen-TTS PyPI Packages: 9 Remote Code Loaders",
    "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-11-qwen-tts-pypi-loaders.html",
    "datePublished": "2026-11-30"
   },
   {
    "@type": "BlogPosting",
-   "headline": "CVE-2026-131914: an 18-year-old .NET library, actively exploited, with no patch coming",
+   "headline": "CVE-2026-131914: Idunno AntiCSRF RCE Exploited, No Patch",
    "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-11-idunno-anticsrf-cve-2026-131914.html",
    "datePublished": "2026-11-30"
   },
   {
    "@type": "BlogPosting",
-   "headline": "Hijacked npm packages that read their next address from Ethereum",
+   "headline": "npm Malware Using Ethereum for C2: 6 Hijacked Packages",
    "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-ethereum-dead-drop-npm-loader.html",
    "datePublished": "2026-11-30"
   },
   {
    "@type": "BlogPosting",
-   "headline": "ChainDrop: the npm worm that started in keyv and reached hundreds of packages",
+   "headline": "ChainDrop npm Worm (keyv, cache-manager) Explained",
    "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-chaindrop-npm-worm-keyv.html",
    "datePublished": "2026-11-30"
   },
   {
    "@type": "BlogPosting",
-   "headline": "Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library",
+   "headline": "Fake Paysafe & Skrill SDK Malware on npm and PyPI",
    "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-07-fake-payment-sdk-packages.html",
    "datePublished": "2026-11-30"
   },
   {
    "@type": "BlogPosting",
-   "headline": "Red Hat’s npm packages backdoored: how the “Miasma” worm got in",
+   "headline": "Red Hat npm Packages Compromised (Miasma Worm) Explained",
    "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-06-red-hat-npm-packages-miasma.html",
    "datePublished": "2026-11-30"
   },
   {
    "@type": "BlogPosting",
-   "headline": "Shai-Hulud: from the first npm worm to the TanStack compromise",
+   "headline": "Shai-Hulud npm Worm & TanStack Compromise Explained",
    "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-05-shai-hulud-tanstack-worm.html",
    "datePublished": "2026-11-30"
   }
@@ -92,42 +92,43 @@
 </header>
 <main>
   <h1>Supply-chain attacks, explained</h1>
-  <p class="lede">Recent attacks on npm, PyPI and NuGet and the vulnerabilities attackers are exploiting right now: what happened, how it worked, and what to check in your own projects.</p>
+  <p class="lede">Recent attacks on npm, PyPI and NuGet and the vulnerabilities attackers are exploiting right now: what happened, how it worked, and how to check whether your project is affected.</p>
+  <div class="box hl"><p><strong>Start here:</strong> <a href="how-to-check-for-malicious-packages.html">How to check your project for malicious or compromised packages</a>, with commands for npm, pnpm, Yarn, pip, Poetry, uv, NuGet, Maven, Gradle, Go and Rust.</p></div>
   <ul class="cards">
   <li>
     <div class="meta"><span>November 2026</span><span class="tag">PyPI</span><span class="tag">AI</span><span class="tag">loader</span></div>
     <a class="title" href="2026-11-qwen-tts-pypi-loaders.html">Nine PyPI “text-to-speech” packages that were really remote-code loaders</a>
-    <p>On 27 November 2026 GitHub reviewed nine PyPI packages as malware, four of them named after Qwen-TTS. Why AI model names are a new target for package squatting.</p>
+    <p>Nine PyPI packages, four named after Qwen-TTS, were flagged as malware on 27 November 2026. The full list and how to check your Python environments.</p>
   </li>
   <li>
     <div class="meta"><span>November 2026</span><span class="tag">NuGet</span><span class="tag">.NET</span><span class="tag">CISA KEV</span><span class="tag">no fix</span></div>
     <a class="title" href="2026-11-idunno-anticsrf-cve-2026-131914.html">CVE-2026-131914: an 18-year-old .NET library, actively exploited, with no patch coming</a>
-    <p>CISA added CVE-2026-131914, an unauthenticated RCE in the abandoned Idunno AntiCSRF library for ASP.NET WebForms, to its exploited-vulnerabilities catalog on 24 November 2026. What to do when there is no fix.</p>
+    <p>CISA lists CVE-2026-131914 in the abandoned Idunno AntiCSRF .NET library as actively exploited, and no fix is coming. How to find it and what to do.</p>
   </li>
   <li>
     <div class="meta"><span>August 2026</span><span class="tag">npm</span><span class="tag">hijacked packages</span><span class="tag">DPRK</span></div>
     <a class="title" href="2026-08-ethereum-dead-drop-npm-loader.html">Hijacked npm packages that read their next address from Ethereum</a>
-    <p>In August 2026 Sonatype found six npm packages, three of them hijacked, that decode command-and-control addresses from an Ethereum transaction. A DPRK-linked technique explained.</p>
+    <p>Six npm packages, three of them hijacked, read their command-and-control servers from an Ethereum transaction in August 2026. Package list and how to check.</p>
   </li>
   <li>
     <div class="meta"><span>August 2026</span><span class="tag">npm</span><span class="tag">worm</span><span class="tag">provenance</span></div>
     <a class="title" href="2026-08-chaindrop-npm-worm-keyv.html">ChainDrop: the npm worm that started in keyv and reached hundreds of packages</a>
-    <p>On 4 August 2026 a self-propagating worm hit keyv, cache-manager, flat-cache and hundreds of other npm packages. How it stole secrets, spread, and even shipped with valid provenance.</p>
+    <p>The ChainDrop worm hit keyv, cache-manager, flat-cache and 400+ npm packages in August 2026. How it spread, what it stole, and how to check if you’re affected.</p>
   </li>
   <li>
     <div class="meta"><span>July 2026</span><span class="tag">npm</span><span class="tag">PyPI</span><span class="tag">impersonation</span></div>
     <a class="title" href="2026-07-fake-payment-sdk-packages.html">Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library</a>
-    <p>In July 2026, 17 npm and PyPI packages posed as Paysafe, Skrill and Neteller SDKs and sent API keys and CI secrets to an attacker server. How to spot this kind of impersonation.</p>
+    <p>17 npm and PyPI packages posed as Paysafe, Skrill and Neteller SDKs to steal API keys and CI secrets in July 2026. How to check if you installed one.</p>
   </li>
   <li>
     <div class="meta"><span>June 2026</span><span class="tag">npm</span><span class="tag">worm</span><span class="tag">compromised maintainer</span></div>
     <a class="title" href="2026-06-red-hat-npm-packages-miasma.html">Red Hat’s npm packages backdoored: how the “Miasma” worm got in</a>
-    <p>On 1 June 2026, 32 @redhat-cloud-services npm packages were published with a credential-stealing preinstall script. What happened, how it spread, and what to check.</p>
+    <p>32 @redhat-cloud-services npm packages shipped a credential-stealing preinstall worm on 1 June 2026. What happened and how to check your projects.</p>
   </li>
   <li>
     <div class="meta"><span>May 2026</span><span class="tag">npm</span><span class="tag">worm</span><span class="tag">GitHub Actions</span><span class="tag">provenance</span></div>
     <a class="title" href="2026-05-shai-hulud-tanstack-worm.html">Shai-Hulud: from the first npm worm to the TanStack compromise</a>
-    <p>The Shai-Hulud worm family has hit npm repeatedly since September 2025. How the May 2026 “Mini Shai-Hulud” wave got into TanStack through GitHub Actions, and why valid provenance didn’t stop it.</p>
+    <p>How the Mini Shai-Hulud npm worm hijacked TanStack’s release pipeline in May 2026, what it stole, and how to check if your project installed it.</p>
   </li>
   </ul>
 </main>

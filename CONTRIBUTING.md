@@ -54,3 +54,10 @@ DepSentinel is a security tool, so its own supply chain is held to a strict stan
 3. Verify the checksum, then upload the VSIX on the [Marketplace management page](https://marketplace.visualstudio.com/manage)
    (publisher **afzaalshoukat** → DepSentinel → *Update*).
 4. Tag the release (`git tag v<version> && git push origin v<version>`) and attach the VSIX and checksum to a GitHub Release.
+
+## Website and blog
+
+The website lives in `site/` and is published to GitHub Pages by `.github/workflows/pages.yml`.
+To write a blog post, follow [docs/blog-guide.md](docs/blog-guide.md) and start from
+[docs/blog-post-template.html](docs/blog-post-template.html), so every post keeps the same structure, style and SEO setup.
+Preview locally with `python3 -m http.server 8765 --directory site`.

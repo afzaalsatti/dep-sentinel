@@ -246,6 +246,7 @@ advisory. Please [open an issue](https://github.com/afzaalsatti/dep-sentinel/iss
 ## Contributing
 
 Bug reports, false-positive reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Writing for the [blog](https://afzaalsatti.github.io/dep-sentinel/blog/)? Follow the [blog guide](docs/blog-guide.md).
 Please report security issues privately, as described in [SECURITY.md](SECURITY.md).
 
 If DepSentinel caught something for you, a [rating on the Marketplace](https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel&ssr=false#review-details)

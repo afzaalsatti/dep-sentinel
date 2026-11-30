@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ChainDrop: the npm worm that started in keyv and reached hundreds of packages – DepSentinel</title>
-<meta name="description" content="On 4 August 2026 a self-propagating worm hit keyv, cache-manager, flat-cache and hundreds of other npm packages. How it stole secrets, spread, and even shipped with valid provenance.">
+<title>ChainDrop npm Worm (keyv, cache-manager) Explained</title>
+<meta name="description" content="The ChainDrop worm hit keyv, cache-manager, flat-cache and 400+ npm packages in August 2026. How it spread, what it stole, and how to check if you’re affected.">
 <link rel="canonical" href="https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-chaindrop-npm-worm-keyv.html">
 <meta property="og:site_name" content="DepSentinel">
-<meta property="og:title" content="ChainDrop: the npm worm that started in keyv and reached hundreds of packages – DepSentinel">
-<meta property="og:description" content="On 4 August 2026 a self-propagating worm hit keyv, cache-manager, flat-cache and hundreds of other npm packages. How it stole secrets, spread, and even shipped with valid provenance.">
+<meta property="og:title" content="ChainDrop npm Worm (keyv, cache-manager) Explained">
+<meta property="og:description" content="The ChainDrop worm hit keyv, cache-manager, flat-cache and 400+ npm packages in August 2026. How it spread, what it stole, and how to check if you’re affected.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-chaindrop-npm-worm-keyv.html">
 <meta property="og:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
@@ -26,8 +26,9 @@
  {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "ChainDrop: the npm worm that started in keyv and reached hundreds of packages",
-  "description": "On 4 August 2026 a self-propagating worm hit keyv, cache-manager, flat-cache and hundreds of other npm packages. How it stole secrets, spread, and even shipped with valid provenance.",
+  "headline": "ChainDrop npm Worm (keyv, cache-manager) Explained",
+  "name": "ChainDrop: the npm worm that started in keyv and reached hundreds of packages",
+  "description": "The ChainDrop worm hit keyv, cache-manager, flat-cache and 400+ npm packages in August 2026. How it spread, what it stole, and how to check if you’re affected.",
   "datePublished": "2026-11-30",
   "dateModified": "2026-11-30",
   "mainEntityOfPage": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-chaindrop-npm-worm-keyv.html",
@@ -47,7 +48,7 @@
     "url": "https://afzaalsatti.github.io/dep-sentinel/assets/icon-512.png"
    }
   },
-  "keywords": "npm, worm, provenance, software supply chain security"
+  "keywords": "npm, worm, provenance, software supply chain attack, malicious package"
  },
  {
   "@context": "https://schema.org",
@@ -114,9 +115,15 @@
 <p><strong>Where DepSentinel fits.</strong> A patch release that suddenly adds a <code>preinstall</code> script is the pattern DepSentinel’s <code>install-script-added</code> signal looks for, and it marks the package SUSPICIOUS on its own. The <code>fresh-release</code> signal adds to it during the first 72 hours. Because <code>keyv@6.0.0</code> had valid provenance, the <code>provenance-dropped</code> signal would not have fired for it. DepSentinel scans dependencies, not the editor configuration files the worm planted in repositories, so review those separately.</p>
 </div>
 
+  <h2>Am I affected?</h2>
+  <p>See which versions of the first affected packages you have, then compare them with Datadog’s and Microsoft’s lists. Infected packages also have <code>"preinstall": "node setup.mjs"</code> in their <code>package.json</code>:</p><pre><code>npm ls keyv cache-manager flat-cache file-entry-cache cacheable-request cacheable ecto --all
+grep -l &#x27;&quot;preinstall&quot;: &quot;node setup.mjs&quot;&#x27; node_modules/*/package.json node_modules/@*/*/package.json 2&gt;/dev/null</code></pre>
+  <p>For other package managers, and what to do if you find a match, see <a href="how-to-check-for-malicious-packages.html">how to check your project for malicious or compromised packages</a>.</p>
   <h2>Sources</h2>
   <ul class="sources"><li><a href="https://www.microsoft.com/en-us/security/blog/2026/08/04/chaindrop-supply-chain-compromise-anatomy-self-propagating-worm/" rel="noopener">Microsoft Security Blog: ChainDrop supply chain compromise, anatomy of a self-propagating worm</a></li><li><a href="https://securitylabs.datadoghq.com/articles/npm-worm-compromises-popular-npm-packages/" rel="noopener">Datadog Security Labs: npm worm compromises popular npm packages</a></li><li><a href="https://github.blog/changelog/2026-06-24-upcoming-breaking-changes-for-npm-v12/" rel="noopener">GitHub changelog: upcoming breaking changes for npm v12</a></li></ul>
   <p class="note">Details come from the public reports above and may change as investigations continue. Package names and versions are listed so you can check your own projects; verify them against the original sources before acting.</p>
+  <h2>Related</h2>
+  <ul class="sources"><li><a href="2026-05-shai-hulud-tanstack-worm.html">Shai-Hulud: from the first npm worm to the TanStack compromise</a></li><li><a href="2026-06-red-hat-npm-packages-miasma.html">Red Hat’s npm packages backdoored: how the “Miasma” worm got in</a></li><li><a href="2026-07-fake-payment-sdk-packages.html">Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library</a></li></ul>
   <div class="end">
     <p><strong>Catch the next one in your editor.</strong> DepSentinel is a free VS Code extension that checks every dependency, including sub-dependencies, for known vulnerabilities and signs of a supply-chain attack. No account, no API key.</p>
     <p><a class="btn" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install for VS Code</a> &nbsp; <a href="https://open-vsx.org/extension/afzaalshoukat/dep-sentinel">Open VSX (Cursor, VSCodium)</a></p>

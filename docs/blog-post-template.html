@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- TEMPLATE: copy to site/blog/YYYY-MM-short-keyword-slug.html, replace every CAPITALISED placeholder, then follow docs/blog-guide.md. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO TITLE: keyword first, max 60 characters</title>
+<meta name="description" content="META DESCRIPTION: what happened + who is affected + how to check, max 160 characters">
+<link rel="canonical" href="https://afzaalsatti.github.io/dep-sentinel/blog/YYYY-MM-short-keyword-slug.html">
+<meta property="og:site_name" content="DepSentinel">
+<meta property="og:title" content="SEO TITLE: keyword first, max 60 characters">
+<meta property="og:description" content="META DESCRIPTION: what happened + who is affected + how to check, max 160 characters">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://afzaalsatti.github.io/dep-sentinel/blog/YYYY-MM-short-keyword-slug.html">
+<meta property="og:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta name="theme-color" content="#F3F1EB">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-512.png">
+<link rel="alternate" type="application/rss+xml" title="DepSentinel blog" href="https://afzaalsatti.github.io/dep-sentinel/blog/feed.xml">
+<link rel="stylesheet" href="../blog/blog.css">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "SEO TITLE: keyword first, max 60 characters",
+  "name": "H1: readable headline (can be longer than the SEO title)",
+  "description": "META DESCRIPTION: what happened + who is affected + how to check, max 160 characters",
+  "datePublished": "YYYY-MM-DD",
+  "dateModified": "YYYY-MM-DD",
+  "mainEntityOfPage": "https://afzaalsatti.github.io/dep-sentinel/blog/YYYY-MM-short-keyword-slug.html",
+  "url": "https://afzaalsatti.github.io/dep-sentinel/blog/YYYY-MM-short-keyword-slug.html",
+  "image": "https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png",
+  "author": {
+   "@type": "Organization",
+   "name": "DepSentinel",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/"
+  },
+  "publisher": {
+   "@type": "Organization",
+   "name": "DepSentinel",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://afzaalsatti.github.io/dep-sentinel/assets/icon-512.png"
+   }
+  },
+  "keywords": "ecosystem, attack type, package names, software supply chain attack, malicious package"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "DepSentinel",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Blog",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/blog/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "H1: readable headline (can be longer than the SEO title)",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/blog/YYYY-MM-short-keyword-slug.html"
+   }
+  ]
+ }
+]
+</script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="../"><img src="../assets/icon.png" alt="" width="28" height="28">DepSentinel</a>
+    <nav class="nav" aria-label="Site"><a href="../blog/">Blog</a><a href="https://github.com/afzaalsatti/dep-sentinel">GitHub</a><a class="cta" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install free</a></nav>
+  </div>
+</header>
+<main>
+<article>
+  <p class="note"><a href="./">← All posts</a></p>
+  <h1>H1: readable headline (can be longer than the SEO title)</h1>
+  <div class="meta"><span>Incident: Month YYYY</span><span>Published D Month YYYY</span><span class="tag">npm</span><span class="tag">attack type</span></div>
+  <p class="lede">LEDE: 2–3 sentences. Date, what was hit (exact package/CVE names), why it matters. Put the main keyword in the first sentence.</p>
+
+<h2>What happened</h2>
+<p>Facts with dates, package names and versions, counts. Say who reported it.</p>
+
+<h2>How it worked</h2>
+<ul>
+  <li><strong>Execution.</strong> Install script? Import time? Which hook or file?</li>
+  <li><strong>What it stole or did.</strong></li>
+  <li><strong>How it spread or hid.</strong></li>
+</ul>
+
+<h2>What to do</h2>
+<ol>
+  <li>Find it (link to the guide below).</li>
+  <li>Rotate credentials / remove / upgrade.</li>
+  <li>Prevent next time.</li>
+</ol>
+
+<div class="box hl">
+<p><strong>Where DepSentinel fits.</strong> Only claim what the code does today: name the signal (<code>install-script-added</code>, <code>fresh-release</code>, <code>new-package</code>, <code>typosquat</code>, <code>git-source</code>, <code>provenance-dropped</code>, <code>publisher-changed</code>, known-malicious via OSV, KEV/EPSS priority). Say plainly what it would NOT have caught.</p>
+</div>
+
+  <h2>Am I affected?</h2>
+  <p>One sentence, then copy-paste commands with the real package names:</p>
+<pre><code>npm ls package-a package-b --all</code></pre>
+  <p>For other package managers, and what to do if you find a match, see <a href="how-to-check-for-malicious-packages.html">how to check your project for malicious or compromised packages</a>.</p>
+  <h2>Sources</h2>
+  <ul class="sources"><li><a href="https://example.com/primary-advisory" rel="noopener">Primary source: vendor advisory or maintainer postmortem</a></li><li><a href="https://example.com/research" rel="noopener">Security research write-up</a></li></ul>
+  <p class="note">Details come from the public reports above and may change as investigations continue. Package names and versions are listed so you can check your own projects; verify them against the original sources before acting.</p>
+  <h2>Related</h2>
+  <ul class="sources"><li><a href="EXISTING-POST.html">2–3 related posts (same ecosystem or attack type)</a></li></ul>
+  <div class="end">
+    <p><strong>Catch the next one in your editor.</strong> DepSentinel is a free VS Code extension that checks every dependency, including sub-dependencies, for known vulnerabilities and signs of a supply-chain attack. No account, no API key.</p>
+    <p><a class="btn" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install for VS Code</a> &nbsp; <a href="https://open-vsx.org/extension/afzaalshoukat/dep-sentinel">Open VSX (Cursor, VSCodium)</a></p>
+  </div>
+</article>
+</main>
+<footer>
+  <span>© 2026 DepSentinel · MIT</span>
+  <a href="../">Home</a>
+  <a href="./">Blog</a>
+  <a href="feed.xml">RSS</a>
+  <a href="https://github.com/afzaalsatti/dep-sentinel">GitHub</a>
+  <a href="../privacy.html">Privacy · Datenschutz</a>
+</footer>
+</body>
+</html>
