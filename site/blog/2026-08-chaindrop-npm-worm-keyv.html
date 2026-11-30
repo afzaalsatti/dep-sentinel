@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChainDrop npm Worm (keyv, cache-manager) Explained</title>
+<meta name="description" content="The ChainDrop worm hit keyv, cache-manager, flat-cache and 400+ npm packages in August 2026. How it spread, what it stole, and how to check if you’re affected.">
+<link rel="canonical" href="https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-chaindrop-npm-worm-keyv.html">
+<meta property="og:site_name" content="DepSentinel">
+<meta property="og:title" content="ChainDrop npm Worm (keyv, cache-manager) Explained">
+<meta property="og:description" content="The ChainDrop worm hit keyv, cache-manager, flat-cache and 400+ npm packages in August 2026. How it spread, what it stole, and how to check if you’re affected.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-chaindrop-npm-worm-keyv.html">
+<meta property="og:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta name="theme-color" content="#F3F1EB">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-512.png">
+<link rel="alternate" type="application/rss+xml" title="DepSentinel blog" href="https://afzaalsatti.github.io/dep-sentinel/blog/feed.xml">
+<link rel="stylesheet" href="../blog/blog.css">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "ChainDrop npm Worm (keyv, cache-manager) Explained",
+  "name": "ChainDrop: the npm worm that started in keyv and reached hundreds of packages",
+  "description": "The ChainDrop worm hit keyv, cache-manager, flat-cache and 400+ npm packages in August 2026. How it spread, what it stole, and how to check if you’re affected.",
+  "datePublished": "2026-11-30",
+  "dateModified": "2026-11-30",
+  "mainEntityOfPage": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-chaindrop-npm-worm-keyv.html",
+  "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-chaindrop-npm-worm-keyv.html",
+  "image": "https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png",
+  "author": {
+   "@type": "Organization",
+   "name": "DepSentinel",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/"
+  },
+  "publisher": {
+   "@type": "Organization",
+   "name": "DepSentinel",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://afzaalsatti.github.io/dep-sentinel/assets/icon-512.png"
+   }
+  },
+  "keywords": "npm, worm, provenance, software supply chain attack, malicious package"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "DepSentinel",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Blog",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/blog/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "ChainDrop: the npm worm that started in keyv and reached hundreds of packages",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-chaindrop-npm-worm-keyv.html"
+   }
+  ]
+ }
+]
+</script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="../"><img src="../assets/icon.png" alt="" width="28" height="28">DepSentinel</a>
+    <nav class="nav" aria-label="Site"><a href="../blog/">Blog</a><a href="https://github.com/afzaalsatti/dep-sentinel">GitHub</a><a class="cta" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install free</a></nav>
+  </div>
+</header>
+<main>
+<article>
+  <p class="note"><a href="./">← All posts</a></p>
+  <h1>ChainDrop: the npm worm that started in keyv and reached hundreds of packages</h1>
+  <div class="meta"><span>Incident: August 2026</span><span>Published 30 November 2026</span><span class="tag">npm</span><span class="tag">worm</span><span class="tag">provenance</span></div>
+  <p class="lede">On 4 August 2026, a self-spreading worm Microsoft named “ChainDrop” turned popular caching libraries into credential stealers. Some of the affected packages have more than 150 million weekly downloads, and the first malicious release carried genuine build provenance.</p>
+
+<h2>What happened</h2>
+<p>Datadog traced the first malicious release to <code>keyv@6.0.0</code>, published from the project’s own release workflow at 09:35 UTC. The same day, malicious versions appeared across the related “cacheable” family, including <code>cache-manager@7.2.10</code>, <code>flat-cache@6.1.24</code>, <code>file-entry-cache@11.1.6</code> and <code>cacheable-request@13.0.20</code>. Microsoft counted more than 400 affected packages across unrelated publishers.</p>
+
+<h2>How it worked</h2>
+<ul>
+  <li><strong>Install-time execution.</strong> Infected versions replaced the package’s scripts with a single <code>"preinstall": "node setup.mjs"</code>. The loader downloaded the Bun runtime if needed and started a large obfuscated second stage.</li>
+  <li><strong>Credential theft.</strong> It read hundreds of credential file locations (SSH keys, cloud, npm, PyPI and Docker credentials, shell histories, crypto wallets), the process environment and <code>gh auth token</code>. On GitHub Actions runners it also tried to read secrets from runner memory, and it pulled values from AWS Secrets Manager, Kubernetes and Vault when it found access.</li>
+  <li><strong>Hidden command and control.</strong> It looked up its server address in an Ethereum smart contract, so the operators could change it without republishing. Stolen data was encrypted before upload, with GitHub repositories as a fallback channel.</li>
+  <li><strong>Self-propagation.</strong> With a stolen npm token that could bypass 2FA, it listed packages the victim could publish, injected itself, bumped the patch version and republished. With stolen GitHub credentials it committed editor and AI-assistant configuration (a VS Code task and a Claude Code hook) to up to 50 branches, so that opening the repository ran the malware again.</li>
+</ul>
+<p>Because <code>keyv@6.0.0</code> was built by the project’s real workflow from a malicious commit, its SLSA provenance was valid. Provenance proves where a package was built, not that the source was safe.</p>
+
+<h2>What to do</h2>
+<ol>
+  <li>Check lockfiles, CI caches and artifact stores, including transitive dependencies, for the versions in Datadog’s and Microsoft’s lists.</li>
+  <li>Treat any workstation or runner that installed an affected version with install scripts enabled as compromised. Rotate credentials from a clean machine and rebuild.</li>
+  <li>Review recent commits for unexpected <code>.vscode/tasks.json</code> or <code>.claude/</code> files.</li>
+  <li>Update to npm 12, which no longer runs dependency install scripts unless you approve them, and consider a minimum release age for new versions.</li>
+</ol>
+
+<div class="box hl">
+<p><strong>Where DepSentinel fits.</strong> A patch release that suddenly adds a <code>preinstall</code> script is the pattern DepSentinel’s <code>install-script-added</code> signal looks for, and it marks the package SUSPICIOUS on its own. The <code>fresh-release</code> signal adds to it during the first 72 hours. Because <code>keyv@6.0.0</code> had valid provenance, the <code>provenance-dropped</code> signal would not have fired for it. DepSentinel scans dependencies, not the editor configuration files the worm planted in repositories, so review those separately.</p>
+</div>
+
+  <h2>Am I affected?</h2>
+  <p>See which versions of the first affected packages you have, then compare them with Datadog’s and Microsoft’s lists. Infected packages also have <code>"preinstall": "node setup.mjs"</code> in their <code>package.json</code>:</p><pre><code>npm ls keyv cache-manager flat-cache file-entry-cache cacheable-request cacheable ecto --all
+grep -l &#x27;&quot;preinstall&quot;: &quot;node setup.mjs&quot;&#x27; node_modules/*/package.json node_modules/@*/*/package.json 2&gt;/dev/null</code></pre>
+  <p>For other package managers, and what to do if you find a match, see <a href="how-to-check-for-malicious-packages.html">how to check your project for malicious or compromised packages</a>.</p>
+  <h2>Sources</h2>
+  <ul class="sources"><li><a href="https://www.microsoft.com/en-us/security/blog/2026/08/04/chaindrop-supply-chain-compromise-anatomy-self-propagating-worm/" rel="noopener">Microsoft Security Blog: ChainDrop supply chain compromise, anatomy of a self-propagating worm</a></li><li><a href="https://securitylabs.datadoghq.com/articles/npm-worm-compromises-popular-npm-packages/" rel="noopener">Datadog Security Labs: npm worm compromises popular npm packages</a></li><li><a href="https://github.blog/changelog/2026-06-24-upcoming-breaking-changes-for-npm-v12/" rel="noopener">GitHub changelog: upcoming breaking changes for npm v12</a></li></ul>
+  <p class="note">Details come from the public reports above and may change as investigations continue. Package names and versions are listed so you can check your own projects; verify them against the original sources before acting.</p>
+  <h2>Related</h2>
+  <ul class="sources"><li><a href="2026-05-shai-hulud-tanstack-worm.html">Shai-Hulud: from the first npm worm to the TanStack compromise</a></li><li><a href="2026-06-red-hat-npm-packages-miasma.html">Red Hat’s npm packages backdoored: how the “Miasma” worm got in</a></li><li><a href="2026-07-fake-payment-sdk-packages.html">Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library</a></li></ul>
+  <div class="end">
+    <p><strong>Catch the next one in your editor.</strong> DepSentinel is a free VS Code extension that checks every dependency, including sub-dependencies, for known vulnerabilities and signs of a supply-chain attack. No account, no API key.</p>
+    <p><a class="btn" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install for VS Code</a> &nbsp; <a href="https://open-vsx.org/extension/afzaalshoukat/dep-sentinel">Open VSX (Cursor, VSCodium)</a></p>
+  </div>
+</article>
+</main>
+<footer>
+  <span>© 2026 DepSentinel · MIT</span>
+  <a href="../">Home</a>
+  <a href="./">Blog</a>
+  <a href="feed.xml">RSS</a>
+  <a href="https://github.com/afzaalsatti/dep-sentinel">GitHub</a>
+  <a href="../privacy.html">Privacy · Datenschutz</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shai-Hulud npm Worm &amp; TanStack Compromise Explained</title>
+<meta name="description" content="How the Mini Shai-Hulud npm worm hijacked TanStack’s release pipeline in May 2026, what it stole, and how to check if your project installed it.">
+<link rel="canonical" href="https://afzaalsatti.github.io/dep-sentinel/blog/2026-05-shai-hulud-tanstack-worm.html">
+<meta property="og:site_name" content="DepSentinel">
+<meta property="og:title" content="Shai-Hulud npm Worm &amp; TanStack Compromise Explained">
+<meta property="og:description" content="How the Mini Shai-Hulud npm worm hijacked TanStack’s release pipeline in May 2026, what it stole, and how to check if your project installed it.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://afzaalsatti.github.io/dep-sentinel/blog/2026-05-shai-hulud-tanstack-worm.html">
+<meta property="og:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta name="theme-color" content="#F3F1EB">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-512.png">
+<link rel="alternate" type="application/rss+xml" title="DepSentinel blog" href="https://afzaalsatti.github.io/dep-sentinel/blog/feed.xml">
+<link rel="stylesheet" href="../blog/blog.css">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Shai-Hulud npm Worm & TanStack Compromise Explained",
+  "name": "Shai-Hulud: from the first npm worm to the TanStack compromise",
+  "description": "How the Mini Shai-Hulud npm worm hijacked TanStack’s release pipeline in May 2026, what it stole, and how to check if your project installed it.",
+  "datePublished": "2026-11-30",
+  "dateModified": "2026-11-30",
+  "mainEntityOfPage": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-05-shai-hulud-tanstack-worm.html",
+  "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-05-shai-hulud-tanstack-worm.html",
+  "image": "https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png",
+  "author": {
+   "@type": "Organization",
+   "name": "DepSentinel",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/"
+  },
+  "publisher": {
+   "@type": "Organization",
+   "name": "DepSentinel",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://afzaalsatti.github.io/dep-sentinel/assets/icon-512.png"
+   }
+  },
+  "keywords": "npm, worm, GitHub Actions, provenance, software supply chain attack, malicious package"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "DepSentinel",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Blog",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/blog/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Shai-Hulud: from the first npm worm to the TanStack compromise",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-05-shai-hulud-tanstack-worm.html"
+   }
+  ]
+ }
+]
+</script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="../"><img src="../assets/icon.png" alt="" width="28" height="28">DepSentinel</a>
+    <nav class="nav" aria-label="Site"><a href="../blog/">Blog</a><a href="https://github.com/afzaalsatti/dep-sentinel">GitHub</a><a class="cta" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install free</a></nav>
+  </div>
+</header>
+<main>
+<article>
+  <p class="note"><a href="./">← All posts</a></p>
+  <h1>Shai-Hulud: from the first npm worm to the TanStack compromise</h1>
+  <div class="meta"><span>Incident: May 2026</span><span>Published 30 November 2026</span><span class="tag">npm</span><span class="tag">worm</span><span class="tag">GitHub Actions</span><span class="tag">provenance</span></div>
+  <p class="lede">Shai-Hulud is the name researchers gave to a family of self-spreading npm worms. On 11 May 2026, a new wave called “Mini Shai-Hulud” published 84 malicious versions of 42 <code>@tanstack/*</code> packages in six minutes, through TanStack’s own release pipeline. Researchers saw its code and tactics again in the <a href="2026-06-red-hat-npm-packages-miasma.html">Red Hat compromise</a> a few weeks later, and similar techniques in the <a href="2026-08-chaindrop-npm-worm-keyv.html">ChainDrop worm</a>.</p>
+
+<h2>A short history</h2>
+<ul>
+  <li><strong>September 2025:</strong> the original Shai-Hulud, described by Snyk as the first self-propagating npm worm, compromised more than 500 packages. It searched infected machines for secrets and used stolen npm tokens to republish the victim’s other packages. CISA issued an advisory.</li>
+  <li><strong>November 2025:</strong> a second wave, “Sha1-Hulud 2.0”, hit about 490 packages through a <code>preinstall</code> hook.</li>
+  <li><strong>May 2026:</strong> “Mini Shai-Hulud” hit TanStack, then Mistral AI, UiPath and dozens of other maintainers within hours. StepSecurity attributes this wave to a group called TeamPCP. Snyk counted 373 malicious versions across 169 packages in that wave.</li>
+</ul>
+
+<h2>How it got into TanStack</h2>
+<p>TanStack published a detailed postmortem. In short, the attacker never stole an npm password or token:</p>
+<ol>
+  <li><strong>A pull request that ran attacker code.</strong> A bundle-size workflow used the <code>pull_request_target</code> trigger and built code from a fork, so a malicious pull request ran on TanStack’s own runner.</li>
+  <li><strong>A poisoned cache.</strong> That run saved a tampered pnpm store into the GitHub Actions cache for the main branch.</li>
+  <li><strong>A stolen OIDC token.</strong> When the real release workflow later restored the cache, the attacker’s code read the workflow’s short-lived OIDC token out of the runner’s memory.</li>
+  <li><strong>Trusted publishing, used against them.</strong> The token was valid for npm’s trusted-publisher setup, so the malware published directly to npm as TanStack. Snyk reports that the malicious versions carried valid SLSA provenance, because they really were built by TanStack’s release workflow.</li>
+</ol>
+
+<h2>What the malicious versions did</h2>
+<ul>
+  <li><strong>A hidden git dependency.</strong> Each version gained an <code>optionalDependencies</code> entry pointing at a commit in a GitHub fork. Installing it ran that dependency’s <code>prepare</code> script, which started a roughly 2 MB obfuscated payload.</li>
+  <li><strong>Credential theft.</strong> It collected cloud credentials (AWS, GCP), Kubernetes and Vault tokens, GitHub tokens, <code>~/.npmrc</code> and SSH keys, and sent them over the decentralised Session messaging network, so there was no attacker server to take down.</li>
+  <li><strong>Spreading.</strong> It looked up other npm packages the victim maintains and republished them with the same injection.</li>
+  <li><strong>Persistence.</strong> Snyk also reports editor and AI-assistant hooks (<code>.vscode/tasks.json</code>, <code>.claude/settings.json</code>) that rerun the malware when a folder is opened, and a “dead man’s switch” that deletes the home directory if the stolen GitHub token is revoked.</li>
+</ul>
+<p>npm removed the tarballs within about three to four and a half hours. TanStack purged its caches, restructured the vulnerable workflow and pinned its third-party actions to commit SHAs.</p>
+
+<h2>What to do</h2>
+<ol>
+  <li>Check lockfiles for the affected <code>@tanstack/*</code> versions from 11 May 2026 and for the other packages listed in the sources.</li>
+  <li>If one was installed, treat the machine as compromised and rotate cloud, Kubernetes, Vault, GitHub, npm and SSH credentials. Follow Snyk’s advice on the dead man’s switch before revoking GitHub tokens.</li>
+  <li>For maintainers: avoid <code>pull_request_target</code> workflows that build fork code, don’t share caches between untrusted and release workflows, and grant <code>id-token: write</code> only to the publish job.</li>
+  <li>For consumers: a minimum release age (for example seven days) would have avoided this wave entirely. npm 12 also stops git dependencies and install scripts from running unless you approve them.</li>
+</ol>
+
+<div class="box hl">
+<p><strong>Where DepSentinel fits.</strong> DepSentinel would have shown warnings, but honestly not a strong alarm before advisories existed. The injected dependency was installed straight from a git commit, which gets a <code>git-source</code> signal, and the new <code>@tanstack/*</code> version gets <code>fresh-release</code> on its first day. Each package scores below the SUSPICIOUS threshold on its own. Because the versions had valid provenance, the <code>provenance-dropped</code> signal would not have fired, and this payload didn’t use a <code>preinstall</code> hook in the package itself, so <code>install-script-added</code> wouldn’t either. The reliable catch is OSV’s malicious-packages feed: once the versions are listed there, DepSentinel shows them as MALICIOUS with a “remove it” fix. It doesn’t scan the <code>.vscode</code> and <code>.claude</code> files the worm planted, so check those separately.</p>
+</div>
+
+  <h2>Am I affected?</h2>
+  <p>The malicious versions added an <code>@tanstack/setup</code> dependency pointing at a GitHub commit. Search your lockfiles for it, and look for the files the worm drops into repositories:</p><pre><code>grep -n &quot;@tanstack/setup&quot; package-lock.json pnpm-lock.yaml yarn.lock 2&gt;/dev/null
+ls .claude/router_runtime.js .claude/setup.mjs .vscode/setup.mjs 2&gt;/dev/null</code></pre>
+  <p>For other package managers, and what to do if you find a match, see <a href="how-to-check-for-malicious-packages.html">how to check your project for malicious or compromised packages</a>.</p>
+  <h2>Sources</h2>
+  <ul class="sources"><li><a href="https://tanstack.com/blog/npm-supply-chain-compromise-postmortem" rel="noopener">TanStack: npm supply chain compromise postmortem</a></li><li><a href="https://snyk.io/blog/tanstack-npm-packages-compromised" rel="noopener">Snyk: TanStack npm packages compromised</a></li><li><a href="https://github.blog/changelog/2026-06-24-upcoming-breaking-changes-for-npm-v12/" rel="noopener">GitHub changelog: upcoming breaking changes for npm v12</a></li></ul>
+  <p class="note">Details come from the public reports above and may change as investigations continue. Package names and versions are listed so you can check your own projects; verify them against the original sources before acting.</p>
+  <h2>Related</h2>
+  <ul class="sources"><li><a href="2026-08-chaindrop-npm-worm-keyv.html">ChainDrop: the npm worm that started in keyv and reached hundreds of packages</a></li><li><a href="2026-06-red-hat-npm-packages-miasma.html">Red Hat’s npm packages backdoored: how the “Miasma” worm got in</a></li><li><a href="2026-07-fake-payment-sdk-packages.html">Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library</a></li></ul>
+  <div class="end">
+    <p><strong>Catch the next one in your editor.</strong> DepSentinel is a free VS Code extension that checks every dependency, including sub-dependencies, for known vulnerabilities and signs of a supply-chain attack. No account, no API key.</p>
+    <p><a class="btn" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install for VS Code</a> &nbsp; <a href="https://open-vsx.org/extension/afzaalshoukat/dep-sentinel">Open VSX (Cursor, VSCodium)</a></p>
+  </div>
+</article>
+</main>
+<footer>
+  <span>© 2026 DepSentinel · MIT</span>
+  <a href="../">Home</a>
+  <a href="./">Blog</a>
+  <a href="feed.xml">RSS</a>
+  <a href="https://github.com/afzaalsatti/dep-sentinel">GitHub</a>
+  <a href="../privacy.html">Privacy · Datenschutz</a>
+</footer>
+</body>
+</html>

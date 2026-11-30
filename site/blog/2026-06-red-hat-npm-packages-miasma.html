@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Hat npm Packages Compromised (Miasma Worm) Explained</title>
+<meta name="description" content="32 @redhat-cloud-services npm packages shipped a credential-stealing preinstall worm on 1 June 2026. What happened and how to check your projects.">
+<link rel="canonical" href="https://afzaalsatti.github.io/dep-sentinel/blog/2026-06-red-hat-npm-packages-miasma.html">
+<meta property="og:site_name" content="DepSentinel">
+<meta property="og:title" content="Red Hat npm Packages Compromised (Miasma Worm) Explained">
+<meta property="og:description" content="32 @redhat-cloud-services npm packages shipped a credential-stealing preinstall worm on 1 June 2026. What happened and how to check your projects.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://afzaalsatti.github.io/dep-sentinel/blog/2026-06-red-hat-npm-packages-miasma.html">
+<meta property="og:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta name="theme-color" content="#F3F1EB">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-512.png">
+<link rel="alternate" type="application/rss+xml" title="DepSentinel blog" href="https://afzaalsatti.github.io/dep-sentinel/blog/feed.xml">
+<link rel="stylesheet" href="../blog/blog.css">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Red Hat npm Packages Compromised (Miasma Worm) Explained",
+  "name": "Red Hat’s npm packages backdoored: how the “Miasma” worm got in",
+  "description": "32 @redhat-cloud-services npm packages shipped a credential-stealing preinstall worm on 1 June 2026. What happened and how to check your projects.",
+  "datePublished": "2026-11-30",
+  "dateModified": "2026-11-30",
+  "mainEntityOfPage": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-06-red-hat-npm-packages-miasma.html",
+  "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-06-red-hat-npm-packages-miasma.html",
+  "image": "https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png",
+  "author": {
+   "@type": "Organization",
+   "name": "DepSentinel",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/"
+  },
+  "publisher": {
+   "@type": "Organization",
+   "name": "DepSentinel",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://afzaalsatti.github.io/dep-sentinel/assets/icon-512.png"
+   }
+  },
+  "keywords": "npm, worm, compromised maintainer, software supply chain attack, malicious package"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "DepSentinel",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Blog",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/blog/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Red Hat’s npm packages backdoored: how the “Miasma” worm got in",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-06-red-hat-npm-packages-miasma.html"
+   }
+  ]
+ }
+]
+</script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="../"><img src="../assets/icon.png" alt="" width="28" height="28">DepSentinel</a>
+    <nav class="nav" aria-label="Site"><a href="../blog/">Blog</a><a href="https://github.com/afzaalsatti/dep-sentinel">GitHub</a><a class="cta" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install free</a></nav>
+  </div>
+</header>
+<main>
+<article>
+  <p class="note"><a href="./">← All posts</a></p>
+  <h1>Red Hat’s npm packages backdoored: how the “Miasma” worm got in</h1>
+  <div class="meta"><span>Incident: June 2026</span><span>Published 30 November 2026</span><span class="tag">npm</span><span class="tag">worm</span><span class="tag">compromised maintainer</span></div>
+  <p class="lede">On 1 June 2026, 32 packages in Red Hat’s official <code>@redhat-cloud-services</code> npm scope were republished with a credential-stealing worm. Nobody had to make a typo or install something obscure: the malware arrived as a normal update from a trusted publisher.</p>
+
+<h2>What happened</h2>
+<p>Red Hat says a developer’s GitHub account was compromised on 29 May through a malicious VS Code extension. The attacker used it to push code into repositories in Red Hat’s <code>RedHatInsights</code> GitHub organisation, and on 1 June new versions of 32 packages appeared on npm. Aikido, which found the attack together with OX Security, counted 96 malicious versions across packages with roughly 117,000 weekly downloads.</p>
+<p>Red Hat removed the versions, revoked the affected tokens and closed the incident on 17 June. It says no Red Hat product or customer-facing build shipped a compromised version, because its own build process strips install-time scripts. Developers who installed the packages directly from npm were a different story.</p>
+
+<h2>How it worked</h2>
+<ul>
+  <li><strong>Install-time execution.</strong> Each malicious version added a <code>preinstall</code> script that ran a heavily obfuscated, roughly 4 MB JavaScript file. It ran during <code>npm install</code>, before any application code.</li>
+  <li><strong>Credential theft.</strong> It collected GitHub Actions secrets, AWS, GCP and Azure credentials, Vault and Kubernetes tokens, npm and PyPI publish tokens, SSH and GPG keys, Docker credentials and <code>.env</code> files.</li>
+  <li><strong>Self-propagation.</strong> With stolen npm tokens it published backdoored versions of other packages the victim could write to, reportedly using npm’s <code>bypass_2fa</code> publish option. Red Hat also says it changed configuration files so that other developers opening those folders were infected.</li>
+</ul>
+<p>Security researchers describe the malware as a variant of the “Mini Shai-Hulud” worm whose code was published in May 2026. Whether its original authors or a copycat ran this wave is still open, and reports disagree on whether the packages were published with stolen npm tokens or through the repositories’ own CI trusted-publishing setup.</p>
+
+<h2>What to do if you installed one</h2>
+<ol>
+  <li>Search lockfiles, CI caches and artifact stores for <code>@redhat-cloud-services/*</code> versions published on 1 June 2026, using the package lists in the sources below.</li>
+  <li>Treat any machine or CI runner that installed one as compromised: rotate every credential, token and key it could read, from a clean machine.</li>
+  <li>Check your GitHub account for repositories, tokens and workflow runs you didn’t create.</li>
+</ol>
+
+<h2>Lessons</h2>
+<ul>
+  <li>A trusted name is not a guarantee. The packages came from the real publisher.</li>
+  <li>Install scripts are the attacker’s favourite entry point. npm 12, released in July, no longer runs dependency install scripts unless you approve them.</li>
+  <li>Your editor is part of the supply chain: this attack started with a malicious VS Code extension.</li>
+</ul>
+
+<div class="box hl">
+<p><strong>Where DepSentinel fits.</strong> DepSentinel flags a new npm release that adds a <code>preinstall</code>/<code>postinstall</code> script the previous version didn’t have (<code>install-script-added</code>), which on its own is enough to mark the package SUSPICIOUS. A release younger than 72 hours (<code>fresh-release</code>) adds to the score. Once the versions are listed in OSV’s malicious-packages feed, they are shown as MALICIOUS with a “remove it” fix. It reads your lockfile as text and never runs install scripts itself.</p>
+</div>
+
+  <h2>Am I affected?</h2>
+  <p>List every <code>@redhat-cloud-services</code> package in your dependency tree, then compare the versions with the lists in the sources below:</p><pre><code>npm ls --all 2&gt;/dev/null | grep &quot;@redhat-cloud-services/&quot;</code></pre>
+  <p>For other package managers, and what to do if you find a match, see <a href="how-to-check-for-malicious-packages.html">how to check your project for malicious or compromised packages</a>.</p>
+  <h2>Sources</h2>
+  <ul class="sources"><li><a href="https://access.redhat.com/security/vulnerabilities/RHSB-2026-006" rel="noopener">Red Hat security bulletin RHSB-2026-006</a></li><li><a href="https://bleepingcomputer.com/news/security/red-hat-npm-packages-compromised-to-steal-developer-credentials" rel="noopener">BleepingComputer: Red Hat npm packages compromised to steal developer credentials</a></li><li><a href="https://www.helpnetsecurity.com/2026/06/02/red-hat-npm-packages-compromised-mini-shai-hulud/" rel="noopener">Help Net Security: Red Hat npm packages compromised in new Mini Shai-Hulud wave</a></li></ul>
+  <p class="note">Details come from the public reports above and may change as investigations continue. Package names and versions are listed so you can check your own projects; verify them against the original sources before acting.</p>
+  <h2>Related</h2>
+  <ul class="sources"><li><a href="2026-05-shai-hulud-tanstack-worm.html">Shai-Hulud: from the first npm worm to the TanStack compromise</a></li><li><a href="2026-08-chaindrop-npm-worm-keyv.html">ChainDrop: the npm worm that started in keyv and reached hundreds of packages</a></li><li><a href="2026-07-fake-payment-sdk-packages.html">Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library</a></li></ul>
+  <div class="end">
+    <p><strong>Catch the next one in your editor.</strong> DepSentinel is a free VS Code extension that checks every dependency, including sub-dependencies, for known vulnerabilities and signs of a supply-chain attack. No account, no API key.</p>
+    <p><a class="btn" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install for VS Code</a> &nbsp; <a href="https://open-vsx.org/extension/afzaalshoukat/dep-sentinel">Open VSX (Cursor, VSCodium)</a></p>
+  </div>
+</article>
+</main>
+<footer>
+  <span>© 2026 DepSentinel · MIT</span>
+  <a href="../">Home</a>
+  <a href="./">Blog</a>
+  <a href="feed.xml">RSS</a>
+  <a href="https://github.com/afzaalsatti/dep-sentinel">GitHub</a>
+  <a href="../privacy.html">Privacy · Datenschutz</a>
+</footer>
+</body>
+</html>

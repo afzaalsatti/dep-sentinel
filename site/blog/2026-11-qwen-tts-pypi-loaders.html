@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Malicious Qwen-TTS PyPI Packages: 9 Remote Code Loaders</title>
+<meta name="description" content="Nine PyPI packages, four named after Qwen-TTS, were flagged as malware on 27 November 2026. The full list and how to check your Python environments.">
+<link rel="canonical" href="https://afzaalsatti.github.io/dep-sentinel/blog/2026-11-qwen-tts-pypi-loaders.html">
+<meta property="og:site_name" content="DepSentinel">
+<meta property="og:title" content="Malicious Qwen-TTS PyPI Packages: 9 Remote Code Loaders">
+<meta property="og:description" content="Nine PyPI packages, four named after Qwen-TTS, were flagged as malware on 27 November 2026. The full list and how to check your Python environments.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://afzaalsatti.github.io/dep-sentinel/blog/2026-11-qwen-tts-pypi-loaders.html">
+<meta property="og:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta name="theme-color" content="#F3F1EB">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-512.png">
+<link rel="alternate" type="application/rss+xml" title="DepSentinel blog" href="https://afzaalsatti.github.io/dep-sentinel/blog/feed.xml">
+<link rel="stylesheet" href="../blog/blog.css">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Malicious Qwen-TTS PyPI Packages: 9 Remote Code Loaders",
+  "name": "Nine PyPI “text-to-speech” packages that were really remote-code loaders",
+  "description": "Nine PyPI packages, four named after Qwen-TTS, were flagged as malware on 27 November 2026. The full list and how to check your Python environments.",
+  "datePublished": "2026-11-30",
+  "dateModified": "2026-11-30",
+  "mainEntityOfPage": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-11-qwen-tts-pypi-loaders.html",
+  "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-11-qwen-tts-pypi-loaders.html",
+  "image": "https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png",
+  "author": {
+   "@type": "Organization",
+   "name": "DepSentinel",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/"
+  },
+  "publisher": {
+   "@type": "Organization",
+   "name": "DepSentinel",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://afzaalsatti.github.io/dep-sentinel/assets/icon-512.png"
+   }
+  },
+  "keywords": "PyPI, AI, loader, software supply chain attack, malicious package"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "DepSentinel",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Blog",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/blog/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Nine PyPI “text-to-speech” packages that were really remote-code loaders",
+    "item": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-11-qwen-tts-pypi-loaders.html"
+   }
+  ]
+ }
+]
+</script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="../"><img src="../assets/icon.png" alt="" width="28" height="28">DepSentinel</a>
+    <nav class="nav" aria-label="Site"><a href="../blog/">Blog</a><a href="https://github.com/afzaalsatti/dep-sentinel">GitHub</a><a class="cta" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install free</a></nav>
+  </div>
+</header>
+<main>
+<article>
+  <p class="note"><a href="./">← All posts</a></p>
+  <h1>Nine PyPI “text-to-speech” packages that were really remote-code loaders</h1>
+  <div class="meta"><span>Incident: November 2026</span><span>Published 30 November 2026</span><span class="tag">PyPI</span><span class="tag">AI</span><span class="tag">loader</span></div>
+  <p class="lede">On 27 November 2026, the GitHub Advisory Database published malware advisories for nine PyPI packages in one batch. Four borrowed the name of the Qwen text-to-speech model, which has no official package by those names. All of them did one thing: download code from a URL and run it.</p>
+
+<h2>What happened</h2>
+<p>The packages were <code>qwen-tts-cpu</code>, <code>qwen-tts-runtime</code>, <code>qwentts-gradio</code>, <code>qwenvox-tts-3</code>, <code>toneharbor</code>, <code>waveferry</code>, <code>audiorig</code>, <code>minecho</code> and <code>speechenvoy</code>. The OpenSSF malicious-packages project groups them into one campaign (<code>2026-10-voice-synthesis-profiles</code>), with OSV ids from <code>MAL-2026-20719</code> to <code>MAL-2026-20731</code>. Several had already shipped a second or third version.</p>
+
+<h2>How it worked</h2>
+<ul>
+  <li><strong>Loaders, not payloads.</strong> Each package was a thin wrapper that fetched code from a URL and executed it. The advisories note that the packages themselves contained no malicious payload, so a static scan sees only a network call.</li>
+  <li><strong>Unknown final stage.</strong> What the server would have sent back is not known, and it could have served different code to different victims.</li>
+  <li><strong>Riding AI hype.</strong> Developers looking for a local version of a trending model are a natural audience for a package with the model’s name in it.</li>
+</ul>
+
+<h2>What to do</h2>
+<ol>
+  <li>Check <code>requirements*.txt</code>, <code>poetry.lock</code>, <code>uv.lock</code> and <code>Pipfile.lock</code> files for the nine names.</li>
+  <li>If one was installed and used, treat the environment as compromised and rotate credentials it could reach.</li>
+  <li>For AI models, install only the packages linked from the model’s official page or repository.</li>
+</ol>
+
+<div class="box hl">
+<p><strong>Where DepSentinel fits.</strong> These packages have OSV malicious-package entries, which is the feed DepSentinel checks Python lockfiles and pinned <code>requirements.txt</code> entries against. A project that depends on one shows it as ☠ MALICIOUS with a “remove it” fix, in the editor and in CI.</p>
+</div>
+
+  <h2>Am I affected?</h2>
+  <p>Check installed packages and lockfiles for the nine names:</p><pre><code>python -m pip freeze | grep -iE &quot;qwen-tts|qwentts|qwenvox|toneharbor|waveferry|audiorig|minecho|speechenvoy&quot;
+grep -iE &quot;qwen-tts|qwentts|qwenvox|toneharbor|waveferry|audiorig|minecho|speechenvoy&quot; requirements*.txt poetry.lock uv.lock Pipfile.lock 2&gt;/dev/null</code></pre>
+  <p>For other package managers, and what to do if you find a match, see <a href="how-to-check-for-malicious-packages.html">how to check your project for malicious or compromised packages</a>.</p>
+  <h2>Sources</h2>
+  <ul class="sources"><li><a href="https://github.com/advisories/GHSA-mw5q-2wh2-m4fr" rel="noopener">GitHub Advisory Database: GHSA-mw5q-2wh2-m4fr (qwen-tts-cpu)</a></li><li><a href="https://github.com/advisories/GHSA-5q8v-68xm-8jrh" rel="noopener">GitHub Advisory Database: GHSA-5q8v-68xm-8jrh (speechenvoy)</a></li><li><a href="https://dev.to/mag_solutions_ai/nine-pypi-packages-one-loader-campaign-and-a-trending-ai-model-name-with-no-official-package-at-dg6" rel="noopener">DEV Community: nine PyPI packages, one loader campaign, and a trending AI model name</a></li><li><a href="https://github.com/ossf/malicious-packages" rel="noopener">OpenSSF malicious-packages repository</a></li></ul>
+  <p class="note">Details come from the public reports above and may change as investigations continue. Package names and versions are listed so you can check your own projects; verify them against the original sources before acting.</p>
+  <h2>Related</h2>
+  <ul class="sources"><li><a href="2026-07-fake-payment-sdk-packages.html">Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library</a></li><li><a href="2026-05-shai-hulud-tanstack-worm.html">Shai-Hulud: from the first npm worm to the TanStack compromise</a></li><li><a href="2026-06-red-hat-npm-packages-miasma.html">Red Hat’s npm packages backdoored: how the “Miasma” worm got in</a></li></ul>
+  <div class="end">
+    <p><strong>Catch the next one in your editor.</strong> DepSentinel is a free VS Code extension that checks every dependency, including sub-dependencies, for known vulnerabilities and signs of a supply-chain attack. No account, no API key.</p>
+    <p><a class="btn" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install for VS Code</a> &nbsp; <a href="https://open-vsx.org/extension/afzaalshoukat/dep-sentinel">Open VSX (Cursor, VSCodium)</a></p>
+  </div>
+</article>
+</main>
+<footer>
+  <span>© 2026 DepSentinel · MIT</span>
+  <a href="../">Home</a>
+  <a href="./">Blog</a>
+  <a href="feed.xml">RSS</a>
+  <a href="https://github.com/afzaalsatti/dep-sentinel">GitHub</a>
+  <a href="../privacy.html">Privacy · Datenschutz</a>
+</footer>
+</body>
+</html>

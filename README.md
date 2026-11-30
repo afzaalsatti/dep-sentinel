@@ -1,19 +1,65 @@
 <p align="center"><img src="media/icon.png" width="112" alt="DepSentinel"></p>
 
-# DepSentinel – Dependency CVE & Supply-Chain Monitor
+# DepSentinel – Dependency Vulnerability & Supply-Chain Scanner
 
-[![Visual Studio Marketplace](https://vsmarketplacebadges.dev/version-short/afzaalshoukat.dep-sentinel.svg?label=VS%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel) [![CI](https://github.com/afzaalsatti/dep-sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/afzaalsatti/dep-sentinel/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Website](https://img.shields.io/badge/website-depsentinel-F3F1EB?labelColor=17160F)](https://afzaalsatti.github.io/dep-sentinel/)
+**Catch vulnerable and malicious dependencies, including sub-dependencies, right inside VS Code.**
+Free, no account or API key, and it supports npm, Maven, Gradle, Python, Go, Rust, Ruby, PHP and .NET.
+
+[![Visual Studio Marketplace](https://vsmarketplacebadges.dev/version-short/afzaalshoukat.dep-sentinel.svg?label=VS%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel) [![Open VSX](https://img.shields.io/open-vsx/v/afzaalshoukat/dep-sentinel?label=Open%20VSX)](https://open-vsx.org/extension/afzaalshoukat/dep-sentinel) [![CI](https://github.com/afzaalsatti/dep-sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/afzaalsatti/dep-sentinel/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Website](https://img.shields.io/badge/website-depsentinel-F3F1EB?labelColor=17160F)](https://afzaalsatti.github.io/dep-sentinel/)
+
+DepSentinel watches every dependency in your workspace and alerts you when a published CVE affects you, or when a
+package looks like a **supply-chain attack** (known malware, typosquats, hijacked releases, lockfile tampering).
+Each finding comes with the fix: the safe upgrade, or a pin for the vulnerable sub-dependency.
+
+**Why DepSentinel**
+
+- **Supply-chain attacks, not just CVEs:** flags known-malicious packages (OpenSSF / OSV `MAL-*`), typosquats, new install
+  scripts, dropped provenance, publisher changes and packages resolved from unexpected registries.
+- **Fix what's actually exploited first:** CVEs in CISA's Known Exploited Vulnerabilities catalog and high EPSS scores
+  go to the top.
+- **The whole tree:** transitive dependencies with the path that pulls each one in. For `package.json`, `pom.xml` and
+  Gradle files without a lockfile, the tree is resolved from the registry.
+- **One-click fixes:** `Ctrl+.` upgrades the version or adds an npm `overrides` / Maven `<dependencyManagement>` pin.
+- **Private by design:** only package names and versions leave your machine. No telemetry, and project code never runs.
+
+<!-- SCREENSHOTS: add media/screenshots/*.png (or a short GIF) here, e.g.
+<p align="center"><img src="media/screenshots/codelens.png" width="800" alt="CodeLens above a vulnerable dependency with a one-click fix"></p>
+-->
+
+## See it in action
+
+Real CLI output for a small test project with three dependencies, shortened (the editor uses the same engine):
+
+```text
+package-lock.json (npm, 4 packages)
+  MALICIOUS event-stream@3.3.6 direct
+            GHSA-mh6f-8j2x-4483 Critical severity vulnerability that affects event-stream and flatmap-stream
+            fix: Remove this package.
+  MALICIOUS flatmap-stream@0.1.1 via event-stream@3.3.6
+            MAL-2025-20690 Malicious code in flatmap-stream (npm)
+            fix: Remove this package.
+  CRITICAL  minimist@1.2.0 direct ⚠ suspicious
+            GHSA-xvch-5gv4-984h (CVE-2021-44906) Prototype Pollution in minimist [EPSS 4.6%]
+            fix: Upgrade to 1.2.6.
+            [untrusted-registry] Resolved from non-allow-listed host "evil-mirror.example.com"
+
+1 manifest(s), 4 packages · 6 vulnerabilities in 3 packages · 3 suspicious
+```
+
+In VS Code you see the same results in the DepSentinel view, as a CodeLens above each affected dependency line, and
+in the Problems panel.
 
 **Website:** [afzaalsatti.github.io/dep-sentinel](https://afzaalsatti.github.io/dep-sentinel/), with animated walkthroughs of how dependency attacks work and how DepSentinel catches them.
 
-A VS Code extension that watches every dependency in your workspace – **including sub-dependencies** – and alerts you
-when a published CVE/advisory affects you, or when a package looks like a **supply-chain attack**, before you'd otherwise notice.
-
 ## How to use (2-minute quick start)
 
-1. **Install** from the [Visual Studio Code Marketplace](https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel):
-   open the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`), search for **DepSentinel**, and click **Install**.
-   Or from a terminal: `code --install-extension afzaalshoukat.dep-sentinel`.
+1. **Install:**
+   - **VS Code:** open the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`), search for **DepSentinel**, and click **Install**.
+     Or install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel),
+     or from a terminal: `code --install-extension afzaalshoukat.dep-sentinel`.
+   - **Cursor, VSCodium and other editors that install from Open VSX:** search for **DepSentinel** in the Extensions view,
+     or install it from [Open VSX](https://open-vsx.org/extension/afzaalshoukat/dep-sentinel).
+
    Requires VS Code 1.90 or later. No account, API key or configuration needed.
 2. **Open a project.** DepSentinel scans automatically (startup, every hour, and whenever a manifest or lockfile changes).
    To scan right away, click the **🛡 shield in the status bar** → *Scan now*.
@@ -173,10 +219,38 @@ See [SECURITY.md](SECURITY.md) for the full threat model, the dependency policy 
 - Maven version ranges resolve to their lower bound. Profiles and `settings.xml` mirrors are not evaluated.
 - Heuristic signals can produce false positives. Use *Trust Package* after reviewing a package.
 
+## FAQ
+
+**Is it free? Do I need an account?**
+Yes, it's free and MIT-licensed. There is no account, sign-up or API key. Advisory data comes from free public sources (OSV.dev, deps.dev, CISA KEV, FIRST EPSS).
+
+**How is this different from `npm audit`?**
+`npm audit` covers npm only and runs when you ask. DepSentinel covers npm, Maven, Gradle, Python, Go, Rust, Ruby, PHP
+and .NET, re-checks in the background, shows findings on the dependency line, and adds supply-chain signals (malware,
+typosquats, hijacked releases) and exploit-based priorities that `npm audit` doesn't have.
+
+**Does it send my code anywhere?**
+No. Only package names and versions (and public CVE ids for EPSS scores) are sent. See [Security & privacy](#security--privacy).
+
+**Does it work offline or air-gapped?**
+Results are cached, and you can point it at internal mirrors (`npmRegistry`, `mavenRepositories`). Advisory lookups need access to OSV.dev. Turn off `depSentinel.exploitData.enabled` to skip the KEV/EPSS lookups.
+
+**Can I use it in Cursor or VSCodium?**
+It's published on [Open VSX](https://open-vsx.org/extension/afzaalshoukat/dep-sentinel), which these editors install extensions from.
+Your editor needs to be based on VS Code 1.90 or later.
+
+**I got a false positive.**
+Supply-chain signals are heuristics. After reviewing a package, right-click it → *Trust Package*, or ignore a single
+advisory. Please [open an issue](https://github.com/afzaalsatti/dep-sentinel/issues) so the heuristic can be improved.
+
 ## Contributing
 
 Bug reports, false-positive reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Writing for the [blog](https://afzaalsatti.github.io/dep-sentinel/blog/)? Follow the [blog guide](docs/blog-guide.md).
 Please report security issues privately, as described in [SECURITY.md](SECURITY.md).
+
+If DepSentinel caught something for you, a [rating on the Marketplace](https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel&ssr=false#review-details)
+or a ⭐ on [GitHub](https://github.com/afzaalsatti/dep-sentinel) helps other developers find it.
 
 ## License
 

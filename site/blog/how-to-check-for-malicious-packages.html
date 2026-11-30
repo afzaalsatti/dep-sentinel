@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Check for Malicious npm, PyPI &amp; NuGet Packages</title>
+<meta name="description" content="Step-by-step: find a malicious or compromised package in npm, PyPI, NuGet, Maven, Go or Rust projects, what to do if you installed one, and how to prevent it.">
+<link rel="canonical" href="https://afzaalsatti.github.io/dep-sentinel/blog/how-to-check-for-malicious-packages.html">
+<meta property="og:site_name" content="DepSentinel">
+<meta property="og:title" content="How to Check for Malicious npm, PyPI &amp; NuGet Packages">
+<meta property="og:description" content="Step-by-step: find a malicious or compromised package in npm, PyPI, NuGet, Maven, Go or Rust projects, what to do if you installed one, and how to prevent it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afzaalsatti.github.io/dep-sentinel/blog/how-to-check-for-malicious-packages.html">
+<meta property="og:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta name="theme-color" content="#F3F1EB">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-512.png">
+<link rel="alternate" type="application/rss+xml" title="DepSentinel blog" href="https://afzaalsatti.github.io/dep-sentinel/blog/feed.xml">
+<link rel="stylesheet" href="../blog/blog.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "TechArticle",
+ "headline": "How to Check for Malicious npm, PyPI & NuGet Packages",
+ "name": "How to check your project for malicious or compromised packages",
+ "description": "Step-by-step: find a malicious or compromised package in npm, PyPI, NuGet, Maven, Go or Rust projects, what to do if you installed one, and how to prevent it.",
+ "datePublished": "2026-11-30",
+ "dateModified": "2026-11-30",
+ "url": "https://afzaalsatti.github.io/dep-sentinel/blog/how-to-check-for-malicious-packages.html",
+ "mainEntityOfPage": "https://afzaalsatti.github.io/dep-sentinel/blog/how-to-check-for-malicious-packages.html",
+ "image": "https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png",
+ "author": {
+  "@type": "Organization",
+  "name": "DepSentinel",
+  "url": "https://afzaalsatti.github.io/dep-sentinel/"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "DepSentinel",
+  "url": "https://afzaalsatti.github.io/dep-sentinel/",
+  "logo": {
+   "@type": "ImageObject",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/assets/icon-512.png"
+  }
+ }
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="../"><img src="../assets/icon.png" alt="" width="28" height="28">DepSentinel</a>
+    <nav class="nav" aria-label="Site"><a href="../blog/">Blog</a><a href="https://github.com/afzaalsatti/dep-sentinel">GitHub</a><a class="cta" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install free</a></nav>
+  </div>
+</header>
+<main>
+<article>
+  <p class="note"><a href="./">← All posts</a></p>
+  <h1>How to check your project for malicious or compromised packages</h1>
+  <div class="meta"><span>Guide</span><span>Updated 30 November 2026</span><span class="tag">npm</span><span class="tag">PyPI</span><span class="tag">NuGet</span><span class="tag">Maven</span></div>
+
+<p class="lede">When a supply-chain attack hits the news, the first question is always the same: <em>did we install it?</em> This guide shows how to answer that for every major ecosystem, what to do if the answer is yes, and how to be ready for the next one.</p>
+
+<h2>1. Find out whether the package is in your dependency tree</h2>
+<p>Attackers usually compromise a package you don’t depend on directly, so always search the <strong>full tree</strong>, including sub-dependencies, and check the <strong>exact version</strong> against the advisory.</p>
+<div class="tablewrap"><table>
+<tr><th>Ecosystem</th><th>Command</th></tr>
+<tr><td>npm</td><td><code>npm ls &lt;package&gt; --all</code></td></tr>
+<tr><td>pnpm</td><td><code>pnpm why &lt;package&gt;</code></td></tr>
+<tr><td>Yarn</td><td><code>yarn why &lt;package&gt;</code></td></tr>
+<tr><td>pip</td><td><code>python -m pip freeze | grep -i &lt;package&gt;</code></td></tr>
+<tr><td>Poetry / uv</td><td><code>poetry show --tree</code> · <code>uv tree</code></td></tr>
+<tr><td>.NET / NuGet</td><td><code>dotnet list package --include-transitive</code></td></tr>
+<tr><td>Maven</td><td><code>mvn dependency:tree -Dincludes=&lt;groupId&gt;:&lt;artifactId&gt;</code></td></tr>
+<tr><td>Gradle</td><td><code>./gradlew dependencies</code></td></tr>
+<tr><td>Go</td><td><code>go mod why -m &lt;module&gt;</code></td></tr>
+<tr><td>Rust</td><td><code>cargo tree -i &lt;crate&gt;</code></td></tr>
+</table></div>
+<p>Also search lockfiles directly (<code>package-lock.json</code>, <code>pnpm-lock.yaml</code>, <code>yarn.lock</code>, <code>poetry.lock</code>, <code>uv.lock</code>, <code>packages.lock.json</code>) in every repository and branch you build from, plus CI caches and container images. A clean <code>main</code> doesn’t help if a release branch installed the bad version.</p>
+
+<h2>2. Check it against advisory databases</h2>
+<ul>
+  <li><a href="https://osv.dev">OSV.dev</a> aggregates CVEs, GitHub advisories and the OpenSSF malicious-packages feed (ids starting with <code>MAL-</code>).</li>
+  <li><a href="https://github.com/advisories">GitHub Advisory Database</a> lists malware advisories for npm, PyPI, NuGet, Maven, RubyGems and more.</li>
+  <li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a> tells you whether a CVE is being exploited in the wild, which matters more than its CVSS score.</li>
+</ul>
+
+<h2>3. If you installed a malicious version</h2>
+<ol>
+  <li><strong>Assume the machine is compromised.</strong> Most recent npm malware runs at install time and steals credentials before you notice anything.</li>
+  <li><strong>Rotate secrets from a clean machine:</strong> cloud keys, GitHub and npm tokens, SSH keys, CI secrets, and anything in <code>.env</code> files the install could read.</li>
+  <li><strong>Remove the package and pin a known-good version</strong>, then clear package-manager caches (<code>npm cache clean --force</code>, pip and CI caches).</li>
+  <li><strong>Look for persistence:</strong> new GitHub tokens, repositories or workflow runs you didn’t create, and unexpected <code>.vscode/tasks.json</code> or <code>.claude/</code> files in your repositories.</li>
+  <li><strong>Rebuild</strong> anything built while the bad version was installed.</li>
+</ol>
+
+<h2>4. Be ready for the next one</h2>
+<ul>
+  <li><strong>Commit lockfiles</strong> and install with <code>npm ci</code> (or the equivalent), so builds don’t silently pick up a new release.</li>
+  <li><strong>Don’t run install scripts by default.</strong> npm 12 only runs dependency install scripts you approve; on older versions set <code>ignore-scripts=true</code> in <code>.npmrc</code>.</li>
+  <li><strong>Wait before adopting new versions.</strong> Most compromised releases are caught within days, so a short release-age cooldown avoids many attacks.</li>
+  <li><strong>Harden CI:</strong> avoid <code>pull_request_target</code> workflows that build fork code, pin third-party actions to commit SHAs, and give publish permissions only to the publish job.</li>
+  <li><strong>Prefer packages with build provenance</strong>, but remember that provenance proves where a package was built, not that its source is safe.</li>
+  <li><strong>Check dependencies continuously</strong>, not only when an attack makes the news.</li>
+</ul>
+
+<div class="box hl">
+<p><strong>Automate the check with DepSentinel.</strong> DepSentinel is a free VS Code extension that does steps 1 and 2 for you in the background. It reads lockfiles and manifests for npm, yarn, pnpm, Maven, Gradle, Python, Go, Rust, Ruby, PHP and .NET, checks every dependency (including sub-dependencies) against OSV, marks CISA KEV vulnerabilities as exploited, and flags supply-chain warning signs such as new install scripts, brand-new packages, typosquats and dropped provenance. It also has a CLI for CI. No account or API key.</p>
+</div>
+
+  <h2>Recent incidents</h2>
+  <ul class="sources"><li><a href="2026-11-qwen-tts-pypi-loaders.html">Nine PyPI “text-to-speech” packages that were really remote-code loaders</a> <span class="note">(November 2026)</span></li><li><a href="2026-11-idunno-anticsrf-cve-2026-131914.html">CVE-2026-131914: an 18-year-old .NET library, actively exploited, with no patch coming</a> <span class="note">(November 2026)</span></li><li><a href="2026-08-ethereum-dead-drop-npm-loader.html">Hijacked npm packages that read their next address from Ethereum</a> <span class="note">(August 2026)</span></li><li><a href="2026-08-chaindrop-npm-worm-keyv.html">ChainDrop: the npm worm that started in keyv and reached hundreds of packages</a> <span class="note">(August 2026)</span></li><li><a href="2026-07-fake-payment-sdk-packages.html">Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library</a> <span class="note">(July 2026)</span></li><li><a href="2026-06-red-hat-npm-packages-miasma.html">Red Hat’s npm packages backdoored: how the “Miasma” worm got in</a> <span class="note">(June 2026)</span></li><li><a href="2026-05-shai-hulud-tanstack-worm.html">Shai-Hulud: from the first npm worm to the TanStack compromise</a> <span class="note">(May 2026)</span></li></ul>
+  <div class="end">
+    <p><a class="btn" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install DepSentinel for VS Code</a> &nbsp; <a href="https://open-vsx.org/extension/afzaalshoukat/dep-sentinel">Open VSX (Cursor, VSCodium)</a></p>
+  </div>
+</article>
+</main>
+<footer>
+  <span>© 2026 DepSentinel · MIT</span>
+  <a href="../">Home</a>
+  <a href="./">Blog</a>
+  <a href="feed.xml">RSS</a>
+  <a href="https://github.com/afzaalsatti/dep-sentinel">GitHub</a>
+  <a href="../privacy.html">Privacy · Datenschutz</a>
+</footer>
+</body>
+</html>

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Marketplace listing: clearer name ("Dependency Vulnerability & Supply-Chain Scanner"), a description that leads with what the extension finds and which ecosystems it supports, more precise keywords, and `"pricing": "Free"`.
+- README: a short "Why DepSentinel" summary, real example output, install steps for Cursor, VSCodium and other editors that install from Open VSX, an Open VSX badge, and an FAQ.
+
 ## 1.1.1
 The first published release of the 1.1 line (1.1.0 was never published to the Marketplace).
 
