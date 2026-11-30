@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software supply-chain attacks and exploited vulnerabilities, explained – DepSentinel blog</title>
+<meta name="description" content="Plain-language breakdowns of recent npm, PyPI and NuGet supply-chain attacks and actively exploited CVEs: what happened, how it worked, and what to check in your own projects.">
+<link rel="canonical" href="https://afzaalsatti.github.io/dep-sentinel/blog/">
+<meta property="og:site_name" content="DepSentinel">
+<meta property="og:title" content="Software supply-chain attacks and exploited vulnerabilities, explained – DepSentinel blog">
+<meta property="og:description" content="Plain-language breakdowns of recent npm, PyPI and NuGet supply-chain attacks and actively exploited CVEs: what happened, how it worked, and what to check in your own projects.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://afzaalsatti.github.io/dep-sentinel/blog/">
+<meta property="og:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta name="theme-color" content="#F3F1EB">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-512.png">
+<link rel="alternate" type="application/rss+xml" title="DepSentinel blog" href="https://afzaalsatti.github.io/dep-sentinel/blog/feed.xml">
+<link rel="stylesheet" href="../blog/blog.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Blog",
+ "name": "DepSentinel blog",
+ "url": "https://afzaalsatti.github.io/dep-sentinel/blog/",
+ "publisher": {
+  "@type": "Organization",
+  "name": "DepSentinel",
+  "url": "https://afzaalsatti.github.io/dep-sentinel/",
+  "logo": {
+   "@type": "ImageObject",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/assets/icon-512.png"
+  }
+ },
+ "blogPost": [
+  {
+   "@type": "BlogPosting",
+   "headline": "Nine PyPI “text-to-speech” packages that were really remote-code loaders",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-11-qwen-tts-pypi-loaders.html",
+   "datePublished": "2026-11-30"
+  },
+  {
+   "@type": "BlogPosting",
+   "headline": "CVE-2026-131914: an 18-year-old .NET library, actively exploited, with no patch coming",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-11-idunno-anticsrf-cve-2026-131914.html",
+   "datePublished": "2026-11-30"
+  },
+  {
+   "@type": "BlogPosting",
+   "headline": "Hijacked npm packages that read their next address from Ethereum",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-ethereum-dead-drop-npm-loader.html",
+   "datePublished": "2026-11-30"
+  },
+  {
+   "@type": "BlogPosting",
+   "headline": "ChainDrop: the npm worm that started in keyv and reached hundreds of packages",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-08-chaindrop-npm-worm-keyv.html",
+   "datePublished": "2026-11-30"
+  },
+  {
+   "@type": "BlogPosting",
+   "headline": "Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-07-fake-payment-sdk-packages.html",
+   "datePublished": "2026-11-30"
+  },
+  {
+   "@type": "BlogPosting",
+   "headline": "Red Hat’s npm packages backdoored: how the “Miasma” worm got in",
+   "url": "https://afzaalsatti.github.io/dep-sentinel/blog/2026-06-red-hat-npm-packages-miasma.html",
+   "datePublished": "2026-11-30"
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="../"><img src="../assets/icon.png" alt="" width="28" height="28">DepSentinel</a>
+    <nav class="nav" aria-label="Site"><a href="../blog/">Blog</a><a href="https://github.com/afzaalsatti/dep-sentinel">GitHub</a><a class="cta" href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install free</a></nav>
+  </div>
+</header>
+<main>
+  <h1>Supply-chain attacks, explained</h1>
+  <p class="lede">Recent attacks on npm, PyPI and NuGet and the vulnerabilities attackers are exploiting right now: what happened, how it worked, and what to check in your own projects.</p>
+  <ul class="cards">
+  <li>
+    <div class="meta"><span>November 2026</span><span class="tag">PyPI</span><span class="tag">AI</span><span class="tag">loader</span></div>
+    <a class="title" href="2026-11-qwen-tts-pypi-loaders.html">Nine PyPI “text-to-speech” packages that were really remote-code loaders</a>
+    <p>On 27 November 2026 GitHub reviewed nine PyPI packages as malware, four of them named after Qwen-TTS. Why AI model names are a new target for package squatting.</p>
+  </li>
+  <li>
+    <div class="meta"><span>November 2026</span><span class="tag">NuGet</span><span class="tag">.NET</span><span class="tag">CISA KEV</span><span class="tag">no fix</span></div>
+    <a class="title" href="2026-11-idunno-anticsrf-cve-2026-131914.html">CVE-2026-131914: an 18-year-old .NET library, actively exploited, with no patch coming</a>
+    <p>CISA added CVE-2026-131914, an unauthenticated RCE in the abandoned Idunno AntiCSRF library for ASP.NET WebForms, to its exploited-vulnerabilities catalog on 24 November 2026. What to do when there is no fix.</p>
+  </li>
+  <li>
+    <div class="meta"><span>August 2026</span><span class="tag">npm</span><span class="tag">hijacked packages</span><span class="tag">DPRK</span></div>
+    <a class="title" href="2026-08-ethereum-dead-drop-npm-loader.html">Hijacked npm packages that read their next address from Ethereum</a>
+    <p>In August 2026 Sonatype found six npm packages, three of them hijacked, that decode command-and-control addresses from an Ethereum transaction. A DPRK-linked technique explained.</p>
+  </li>
+  <li>
+    <div class="meta"><span>August 2026</span><span class="tag">npm</span><span class="tag">worm</span><span class="tag">provenance</span></div>
+    <a class="title" href="2026-08-chaindrop-npm-worm-keyv.html">ChainDrop: the npm worm that started in keyv and reached hundreds of packages</a>
+    <p>On 4 August 2026 a self-propagating worm hit keyv, cache-manager, flat-cache and hundreds of other npm packages. How it stole secrets, spread, and even shipped with valid provenance.</p>
+  </li>
+  <li>
+    <div class="meta"><span>July 2026</span><span class="tag">npm</span><span class="tag">PyPI</span><span class="tag">impersonation</span></div>
+    <a class="title" href="2026-07-fake-payment-sdk-packages.html">Fake Paysafe, Skrill and Neteller SDKs: a credential stealer that looks like a payment library</a>
+    <p>In July 2026, 17 npm and PyPI packages posed as Paysafe, Skrill and Neteller SDKs and sent API keys and CI secrets to an attacker server. How to spot this kind of impersonation.</p>
+  </li>
+  <li>
+    <div class="meta"><span>June 2026</span><span class="tag">npm</span><span class="tag">worm</span><span class="tag">compromised maintainer</span></div>
+    <a class="title" href="2026-06-red-hat-npm-packages-miasma.html">Red Hat’s npm packages backdoored: how the “Miasma” worm got in</a>
+    <p>On 1 June 2026, 32 @redhat-cloud-services npm packages were published with a credential-stealing preinstall script. What happened, how it spread, and what to check.</p>
+  </li>
+  </ul>
+</main>
+<footer>
+  <span>© 2026 DepSentinel · MIT</span>
+  <a href="../">Home</a>
+  <a href="./">Blog</a>
+  <a href="feed.xml">RSS</a>
+  <a href="https://github.com/afzaalsatti/dep-sentinel">GitHub</a>
+  <a href="../privacy.html">Privacy · Datenschutz</a>
+</footer>
+</body>
+</html>
