@@ -1,26 +1,79 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DepSentinel – Catch dependency attacks before they ship</title>
-<meta name="description" content="Free VS Code extension that watches every dependency, including sub-dependencies, for malicious releases, typosquats, hijacked packages and actively exploited CVEs. Private, no account, no API key.">
+<title>DepSentinel – Dependency Vulnerability Scanner for VS Code</title>
+<meta name="description" content="Free VS Code extension that finds vulnerable and malicious dependencies, including sub-dependencies: CVEs, typosquats and hijacked packages. No account or API key.">
+<link rel="canonical" href="https://afzaalsatti.github.io/dep-sentinel/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:site_name" content="DepSentinel">
 <meta property="og:title" content="DepSentinel – Catch dependency attacks before they ship">
-<meta property="og:description" content="Malicious packages, typosquats, hijacked releases and actively exploited CVEs, flagged in your editor before you commit.">
+<meta property="og:description" content="Malicious packages, typosquats, hijacked releases and actively exploited CVEs, flagged in your editor before you commit. Free VS Code extension.">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://afzaalsatti.github.io/dep-sentinel/">
-<meta property="og:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/icon-512.png">
+<meta property="og:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DepSentinel: catch vulnerable and malicious dependencies in VS Code">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DepSentinel – Catch dependency attacks before they ship">
+<meta name="twitter:description" content="Malicious packages, typosquats, hijacked releases and actively exploited CVEs, flagged in your editor. Free VS Code extension.">
+<meta name="twitter:image" content="https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png">
+<meta name="twitter:image:alt" content="DepSentinel: catch vulnerable and malicious dependencies in VS Code">
 <meta name="theme-color" content="#F3F1EB">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
 <link rel="icon" type="image/png" sizes="256x256" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon-512.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "DepSentinel",
+ "alternateName": "DepSentinel – Dependency Vulnerability & Supply-Chain Scanner",
+ "description": "Free VS Code extension that finds vulnerable and malicious dependencies, including sub-dependencies: CVEs, typosquats and hijacked packages. No account or API key.",
+ "url": "https://afzaalsatti.github.io/dep-sentinel/",
+ "image": "https://afzaalsatti.github.io/dep-sentinel/assets/og-image.png",
+ "applicationCategory": "DeveloperApplication",
+ "applicationSubCategory": "Security",
+ "operatingSystem": "Windows, macOS, Linux",
+ "softwareRequirements": "Visual Studio Code 1.90 or later",
+ "license": "https://opensource.org/licenses/MIT",
+ "isAccessibleForFree": true,
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "downloadUrl": "https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel",
+ "installUrl": "https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel",
+ "codeRepository": "https://github.com/afzaalsatti/dep-sentinel",
+ "sameAs": [
+  "https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel",
+  "https://open-vsx.org/extension/afzaalshoukat/dep-sentinel",
+  "https://github.com/afzaalsatti/dep-sentinel"
+ ],
+ "author": {
+  "@type": "Person",
+  "name": "Afzaal Shoukat"
+ },
+ "featureList": [
+  "Checks direct and transitive dependencies against OSV / CVE advisories",
+  "Flags known-malicious packages, typosquats and hijacked releases",
+  "Ranks findings by CISA KEV and EPSS exploitation data",
+  "One-click upgrades and transitive pins",
+  "npm, yarn, pnpm, Maven, Gradle, Python, Go, Rust, Ruby, PHP and .NET"
+ ]
+}
+</script>
 <!-- React is served from this site (same files and integrity hashes support.js would fetch from unpkg), so visitors' browsers make no third-party script requests. -->
 <script src="assets/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z"></script>
 <script src="assets/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1"></script>
 <script src="./support.js"></script>
 </head>
 <body>
-<noscript><div style="max-width:640px;margin:80px auto;padding:0 24px;font:18px/1.6 system-ui,sans-serif;color:#17160F"><h1 style="font-size:32px;letter-spacing:-0.02em">DepSentinel</h1><p>A free VS Code extension that catches malicious packages, typosquats, hijacked releases and actively exploited CVEs in your dependencies, including sub-dependencies.</p><p>This page needs JavaScript for its animations. <a href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install from the Marketplace</a> · <a href="https://github.com/afzaalsatti/dep-sentinel">View on GitHub</a> · <a href="privacy.html">Privacy · Datenschutz</a></p></div></noscript>
+<noscript><div style="max-width:640px;margin:80px auto;padding:0 24px;font:18px/1.6 system-ui,sans-serif;color:#17160F"><h1 style="font-size:32px;letter-spacing:-0.02em">DepSentinel – dependency vulnerability scanner for VS Code</h1><p>A free, open-source VS Code extension that checks every dependency in your workspace, including sub-dependencies, against published CVEs and OSV advisories. It flags malicious packages, typosquats, hijacked releases and the CVEs attackers are actively exploiting (CISA KEV, EPSS), and offers one-click fixes.</p><p>Supports npm, yarn, pnpm, Maven, Gradle, Python, Go, Rust, Ruby, PHP and .NET. No account, no API key, no telemetry.</p><p>This page needs JavaScript for its animations. <a href="https://marketplace.visualstudio.com/items?itemName=afzaalshoukat.dep-sentinel">Install from the VS Marketplace</a> · <a href="https://open-vsx.org/extension/afzaalshoukat/dep-sentinel">Open VSX (Cursor, VSCodium)</a> · <a href="https://github.com/afzaalsatti/dep-sentinel">View on GitHub</a> · <a href="privacy.html">Privacy · Datenschutz</a></p></div></noscript>
 <x-dc>
 <helmet>
 <style>
