@@ -183,9 +183,10 @@ test('pause / resume monitoring updates state and status bar', async () => {
   assert.doesNotMatch(api.statusText(), /paused/);
 });
 
-test('export report writes Markdown, SARIF and JSON', async () => {
+test('export report writes Markdown, PDF, SARIF and JSON', async () => {
   const out = (ext: string) => vscode.Uri.file(path.join(ws(), `report.${ext}`));
   await vscode.commands.executeCommand('depSentinel.exportReport', 'markdown', out('md'));
+  await vscode.commands.executeCommand('depSentinel.exportReport', 'pdf', out('pdf'));
   await vscode.commands.executeCommand('depSentinel.exportReport', 'sarif', out('sarif'));
   await vscode.commands.executeCommand('depSentinel.exportReport', 'json', out('json'));
   const md = await fs.readFile(out('md').fsPath, 'utf8');
@@ -196,6 +197,9 @@ test('export report writes Markdown, SARIF and JSON', async () => {
   assert.equal(sarif.version, '2.1.0');
   assert.ok(sarif.runs[0].results.some((r: { ruleId: string }) => r.ruleId === 'GHSA-jfh8-c2jp-5v3q'));
   assert.equal(JSON.parse(await fs.readFile(out('json').fsPath, 'utf8')).length, 3);
+  const pdf = await fs.readFile(out('pdf').fsPath);
+  assert.equal(pdf.subarray(0, 8).toString('latin1'), '%PDF-1.4');
+  assert.match(pdf.toString('latin1'), /%%EOF\n$/);
 });
 
 test('walkthrough is contributed and every step has its media', async () => {

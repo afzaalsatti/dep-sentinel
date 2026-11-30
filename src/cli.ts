@@ -15,7 +15,7 @@ import { Scanner } from './core/scanner';
 import { readTextFile } from './core/fsutil';
 import { describeFixText } from './core/versions';
 import { exploitNote } from './core/exploit';
-import { findingSeverity, toMarkdown, toSarif, TOOL_VERSION } from './core/exporters';
+import { findingSeverity, toMarkdown, toPdf, toSarif, TOOL_VERSION } from './core/exporters';
 import { CoreConfig, CoreContext, FileResult, SEVERITY_RANK, Severity } from './core/types';
 
 const VERSION = TOOL_VERSION;
@@ -27,6 +27,7 @@ interface Options {
   sarif?: string;
   json?: string;
   markdown?: string;
+  pdf?: string;
   includeDev: boolean;
   supplyChain: boolean;
   exploitData: boolean;
@@ -46,6 +47,7 @@ Options:
   --sarif <file>        Write a SARIF 2.1.0 report (GitHub code scanning, Azure DevOps, …)
   --json <file|->       Write the full results as JSON ("-" for stdout)
   --markdown <file>     Write a Markdown report (for PR comments, tickets, chat)
+  --pdf <file>          Write a PDF report (to print, email or attach)
   --min-severity <lvl>  Hide vulnerabilities below this level (default: low)
   --ignore <ids>        Comma-separated advisory ids to ignore (GHSA-…, CVE-…)
   --exclude <dirs>      Comma-separated directories (relative to path) to skip
@@ -99,6 +101,9 @@ function parseArgs(argv: string[]): Options {
       case '--markdown':
       case '--md':
         o.markdown = next();
+        break;
+      case '--pdf':
+        o.pdf = next();
         break;
       case '--ignore':
         o.ignore.push(...next().split(',').map((s) => s.trim()).filter(Boolean));
@@ -261,6 +266,7 @@ async function main() {
   }
   if (opts.sarif) await fs.writeFile(opts.sarif, JSON.stringify(await toSarif(results, opts.root), null, 2));
   if (opts.markdown) await fs.writeFile(opts.markdown, toMarkdown(results, opts.root));
+  if (opts.pdf) await fs.writeFile(opts.pdf, toPdf(results, opts.root));
 
   const findings = results.flatMap((r) => r.findings);
   const vulns = findings.reduce((n, f) => n + f.vulns.length, 0);

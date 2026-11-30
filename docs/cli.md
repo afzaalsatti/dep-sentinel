@@ -26,6 +26,7 @@ node dist/cli.js [path] --fail-on high --sarif depsentinel.sarif --markdown repo
 | `--sarif <file>` | SARIF 2.1.0 report with results located on the manifest line (GitHub code scanning, Azure DevOps) |
 | `--json <file\|->` | Full results as JSON (`-` for stdout) |
 | `--markdown <file>` | Markdown report for PR comments, tickets or chat |
+| `--pdf <file>` | PDF report to print, email or attach, with clickable advisory links |
 | `--exclude <dirs>` | Comma-separated directories to skip, relative to the scan path |
 | `--trust <name@version,…>` | Reviewed packages: suppresses their supply-chain signals (CVEs are still reported) |
 | `--ignore <ids>` | Advisory IDs to ignore (`GHSA-…`, `CVE-…`) |

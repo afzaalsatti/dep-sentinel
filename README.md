@@ -75,7 +75,7 @@ in the Problems panel.
    - *Upgrade X to Y* (same major, safe) or *Upgrade X to Z ⚠ major version* (fixes everything)
    - *Force transitive X → Y* for vulnerable sub-dependencies (npm `overrides`, Maven `<dependencyManagement>`)
    - *Open advisory* / *Ignore advisory*
-5. **Share.** Status bar → *Export report…* → Markdown for your team, or SARIF for code scanning. Use the CLI to fail CI builds.
+5. **Share.** Status bar → *Export report…* → Markdown or PDF for your team, or SARIF for code scanning. Use the CLI to fail CI builds.
 
 The built-in **Getting Started** walkthrough (`DepSentinel: Getting Started`, or *Help → Welcome*) covers the same steps interactively.
 
@@ -172,7 +172,7 @@ Versions managed by a parent POM / BOM are not edited; use the transitive pin in
 
 ## Use it in CI
 
-Want the same checks on every pull request? A command-line version with SARIF, Markdown and JSON output and
+Want the same checks on every pull request? A command-line version with SARIF, Markdown, PDF and JSON output and
 `--fail-on` exit codes is available from the GitHub repository. See [docs/cli.md](docs/cli.md).
 
 ## UI

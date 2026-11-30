@@ -12,7 +12,7 @@ import { refreshReport, showReport, workspaceRoots } from './report';
 import { FILTERS, FindingFilter, FindingsTree, Node, SummaryState } from './tree';
 import { afterUpgrade, QUICKFIX_SELECTOR, UpgradeQuickFixProvider } from './quickfix';
 import { FindingsCodeLensProvider } from './codelens';
-import { toMarkdown, toSarif } from './core/exporters';
+import { toMarkdown, toPdf, toSarif } from './core/exporters';
 import { readTextFile } from './core/fsutil';
 import { safeExternalUrl } from './core/http';
 
@@ -29,6 +29,8 @@ const STATE_RESULTS_FORMAT = 'depSentinel.resultsFormat';
 /** Bump when scan results gain data an update should show right away (2: CISA KEV / EPSS exploit data). */
 const RESULTS_FORMAT = 2;
 const WALKTHROUGH = 'depSentinel.gettingStarted';
+
+type ExportFormat = 'markdown' | 'pdf' | 'sarif' | 'json';
 
 export async function activate(context: vscode.ExtensionContext) {
   const controller = new Controller(context);
@@ -221,7 +223,7 @@ class Controller implements vscode.Disposable {
   }
 
   /** Export the current results. `targetUri` skips the save dialog (automation/tests). */
-  private async exportReport(format?: 'markdown' | 'sarif' | 'json', targetUri?: vscode.Uri) {
+  private async exportReport(format?: ExportFormat, targetUri?: vscode.Uri) {
     if (!this.results.size) {
       vscode.window.showWarningMessage('DepSentinel: nothing to export yet – run a scan first.');
       return;
@@ -232,6 +234,7 @@ class Controller implements vscode.Disposable {
         await vscode.window.showQuickPick(
           [
             { label: '$(markdown) Markdown', description: 'Share in a PR, ticket or chat', id: 'markdown' as const },
+            { label: '$(file-pdf) PDF', description: 'Print, email or attach to a ticket', id: 'pdf' as const },
             { label: '$(json) SARIF 2.1.0', description: 'GitHub code scanning, Azure DevOps, other SAST tools', id: 'sarif' as const },
             { label: '$(file-code) JSON', description: 'Full raw results', id: 'json' as const },
           ],
@@ -240,7 +243,7 @@ class Controller implements vscode.Disposable {
       )?.id;
     if (!choice) return;
     const root = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd();
-    const ext = { markdown: 'md', sarif: 'sarif', json: 'json' }[choice];
+    const ext = { markdown: 'md', pdf: 'pdf', sarif: 'sarif', json: 'json' }[choice];
     const target =
       targetUri ??
       (await vscode.window.showSaveDialog({
@@ -251,12 +254,15 @@ class Controller implements vscode.Disposable {
     if (!target) return;
     const results = [...this.results.values()];
     const content =
-      choice === 'markdown' ? toMarkdown(results, root, this.lastScan) : JSON.stringify(choice === 'sarif' ? await toSarif(results, root) : results, null, 2);
-    await vscode.workspace.fs.writeFile(target, Buffer.from(content, 'utf8'));
+      choice === 'pdf'
+        ? toPdf(results, root, this.lastScan)
+        : Buffer.from(choice === 'markdown' ? toMarkdown(results, root, this.lastScan) : JSON.stringify(choice === 'sarif' ? await toSarif(results, root) : results, null, 2), 'utf8');
+    await vscode.workspace.fs.writeFile(target, content);
     if (targetUri) return;
     const open = await vscode.window.showInformationMessage(`Report saved to ${vscode.workspace.asRelativePath(target)}.`, 'Open');
     if (open) {
       if (choice === 'markdown') void vscode.commands.executeCommand('markdown.showPreview', target);
+      else if (choice === 'pdf') void vscode.env.openExternal(target);
       else void vscode.window.showTextDocument(target);
     }
   }
@@ -269,7 +275,7 @@ class Controller implements vscode.Disposable {
       { label: '$(refresh) Scan now', description: this.lastScan ? `last scan ${relative(this.lastScan)}` : 'never scanned', run: () => this.scanAll('manual') },
       { label: '$(list-tree) Show findings', run: () => vscode.commands.executeCommand('depSentinel.findings.focus') },
       { label: '$(preview) Open report', run: () => vscode.commands.executeCommand('depSentinel.showReport') },
-      { label: '$(export) Export report…', description: 'Markdown, SARIF or JSON', run: () => this.exportReport() },
+      { label: '$(export) Export report…', description: 'Markdown, PDF, SARIF or JSON', run: () => this.exportReport() },
       { label: '$(filter) Filter findings…', description: FILTERS.find((f) => f.id === this.tree.filter)?.label, run: () => vscode.commands.executeCommand('depSentinel.filter') },
       ...this.projectItems(sep),
       sep('Monitoring'),
@@ -383,7 +389,7 @@ class Controller implements vscode.Disposable {
     reg('depSentinel.clearFilter', () => vscode.commands.executeCommand('depSentinel.filter', 'all'));
     reg('depSentinel.pause', () => this.setPaused(true));
     reg('depSentinel.resume', () => this.setPaused(false));
-    reg('depSentinel.exportReport', (format?: 'markdown' | 'sarif' | 'json', target?: vscode.Uri) => this.exportReport(format, target));
+    reg('depSentinel.exportReport', (format?: ExportFormat, target?: vscode.Uri) => this.exportReport(format, target));
     reg('depSentinel.openSettings', () => vscode.commands.executeCommand('workbench.action.openSettings', `@ext:${this.context.extension.id}`));
     reg('depSentinel.gettingStarted', () =>
       vscode.commands.executeCommand('workbench.action.openWalkthrough', `${this.context.extension.id}#${WALKTHROUGH}`, false),

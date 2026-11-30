@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 1.1.2
+- **Export as PDF:** *Export report…* now offers PDF next to Markdown, SARIF and JSON. The PDF has the verdict, severity tiles, malicious and exploited packages first, then one section per project with each package's priority, fix and advisories (clickable links). The CLI writes the same report with `--pdf <file>`.
 - Marketplace listing: clearer name ("Dependency Vulnerability & Supply-Chain Scanner"), a description that leads with what the extension finds and which ecosystems it supports, more precise keywords, and `"pricing": "Free"`.
 - README: a short "Why DepSentinel" summary, real example output, install steps for Cursor, VSCodium and other editors that install from Open VSX, an Open VSX badge, and an FAQ.
 
