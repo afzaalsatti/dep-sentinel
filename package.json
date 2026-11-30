@@ -2,7 +2,7 @@
   "name": "dep-sentinel",
   "displayName": "DepSentinel – Dependency Vulnerability & Supply-Chain Scanner",
   "description": "Find vulnerable and malicious dependencies, including transitive ones, in npm, Maven, Gradle, Python, Go, Rust, Ruby, PHP and .NET projects. Free, no account: OSV advisories, CISA KEV and EPSS priorities, and one-click fixes.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "publisher": "afzaalshoukat",
   "license": "MIT",
   "pricing": "Free",
@@ -105,7 +105,7 @@
       },
       {
         "command": "depSentinel.exportReport",
-        "title": "Export Report (Markdown / SARIF / JSON)…",
+        "title": "Export Report (Markdown / PDF / SARIF / JSON)…",
         "category": "DepSentinel",
         "icon": "$(export)"
       },

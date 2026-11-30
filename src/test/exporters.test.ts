@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findingSeverity, toMarkdown, toSarif } from '../core/exporters';
+import { inflateSync } from 'node:zlib';
+import { findingSeverity, toMarkdown, toPdf, toSarif } from '../core/exporters';
+import { pdfText } from '../core/pdf';
 import type { FileResult, PackageFinding, Vulnerability } from '../core/types';
 
 const vuln = (id: string, severity: Vulnerability['severity'], extra: Partial<Vulnerability> = {}): Vulnerability => ({
@@ -52,4 +54,31 @@ test('sarif export structure', async () => {
   assert.deepEqual(r.results.map((x) => x.ruleId).sort(), ['DEPSENTINEL-SUSPICIOUS', 'GHSA-a', 'MAL-1']);
   assert.ok(r.results.every((x) => x.level === 'error'));
   assert.equal(r.results[0].locations[0].physicalLocation.artifactLocation.uri, 'package-lock.json');
+});
+
+
+test('pdf report: valid structure, report text, clickable advisory links', () => {
+  const pdf = toPdf(results, root, new Date('2026-11-21T10:00:00Z'));
+  const raw = pdf.toString('latin1');
+  assert.match(raw, /^%PDF-1\.4\n/);
+  assert.match(raw, /%%EOF\n$/);
+  // Every xref entry points at the start of its object.
+  const xrefAt = Number(/startxref\n(\d+)\n%%EOF/.exec(raw)![1]);
+  assert.equal(raw.slice(xrefAt, xrefAt + 4), 'xref');
+  const offsets = raw.slice(xrefAt).match(/^\d{10} 00000 n $/gm)!.map((l) => Number(l.slice(0, 10)));
+  offsets.forEach((o, i) => assert.ok(raw.startsWith(`${i + 1} 0 obj`, o), `object ${i + 1} offset`));
+  const text = [...raw.matchAll(/stream\n([\s\S]*?)\nendstream/g)].map((m) => inflateSync(Buffer.from(m[1], 'latin1')).toString('latin1')).join('\n');
+  assert.match(text, /\(Dependency security report\) Tj/);
+  assert.match(text, /\(Malicious packages: remove immediately\) Tj/);
+  assert.match(text, /\(flatmap-stream@1\.0\.0\) Tj/);
+  assert.match(text, /\(minimist@1\.0\.0\) Tj/);
+  assert.match(text, /\(left\|pad@1\.0\.0\) Tj/);
+  assert.match(text, /\(Fix now\) Tj|\(FIX NOW\) Tj/);
+  assert.match(text, /\(Page 1 of \d+\) Tj/);
+  assert.match(raw, /\/URI \(https:\/\/github\.com\/advisories\/GHSA-a\)/);
+});
+
+test('pdfText keeps WinAnsi-safe text and drops emoji', () => {
+  assert.equal(pdfText('café – ok › “x” 🔥☠ ⚠'), 'cafe \x96 ok > "x"  ');
+  assert.equal(pdfText('日本'), '??');
 });
