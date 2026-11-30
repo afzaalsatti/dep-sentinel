@@ -47,5 +47,12 @@
     <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
     <description>On 1 June 2026, 32 @redhat-cloud-services npm packages were published with a credential-stealing preinstall script. What happened, how it spread, and what to check.</description>
   </item>
+  <item>
+    <title>Shai-Hulud: from the first npm worm to the TanStack compromise</title>
+    <link>https://afzaalsatti.github.io/dep-sentinel/blog/2026-05-shai-hulud-tanstack-worm.html</link>
+    <guid>https://afzaalsatti.github.io/dep-sentinel/blog/2026-05-shai-hulud-tanstack-worm.html</guid>
+    <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
+    <description>The Shai-Hulud worm family has hit npm repeatedly since September 2025. How the May 2026 “Mini Shai-Hulud” wave got into TanStack through GitHub Actions, and why valid provenance didn’t stop it.</description>
+  </item>
 </channel>
 </rss>
